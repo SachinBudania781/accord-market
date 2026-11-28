@@ -1,48 +1,77 @@
 # Accord
 
-Accord is a seller agent for Techfest's **AgentX Challenge 2: Selling to Machines**. It negotiates over price and quantities, compares each legal bid with the expected value of countering, and records the evidence behind its decision. The seller runs offline with the Python standard library.
+Accord is a Python seller for AgentX Challenge 2, Selling to Machines. It uses the buyer’s bids to decide when to hold a price, make a concession, sell a smaller basket or walk away. The decision record shows what the buyer offered and which terms the seller could legally accept.
 
-[Open the interactive replay](https://sachinbudania781.github.io/accord-market/) · [Release 2.0 and three-minute demo](https://github.com/SachinBudania781/accord-market/releases/tag/v2.0.0)
+Accord scored **59.52 of 59.98** on the official default set. On the 1,050 stress negotiations where v2 scored 56.07, v3 reached **62.14 of 63.12**. All scores use the organizer’s evaluator.
 
-## Results
+[Open the judge replay](https://sachinbudania781.github.io/accord-market/) · [Download release 3.0 and the three-minute demo](https://github.com/SachinBudania781/accord-market/releases/tag/v3.0.0)
 
-| Suite | Negotiations | Kit baseline | Accord 1.0 | Accord 2.0 |
+## How close did it get?
+
+| Suite | Negotiations | v2 | v3 | Oracle ceiling | Gap | % of ceiling |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Official public, default | 210 | 59.35 | 59.52 | 59.98 | 0.46 | 99.23% |
+| Official public, original seeds | 1,260 | 55.62 | 55.89 | 56.34 | 0.45 | 99.20% |
+| Official public, previous release holdout | 630 | 57.46 | 57.71 | 58.25 | 0.54 | 99.08% |
+| Official public, first validation seeds | 630 | 57.38 | 57.68 | 58.14 | 0.46 | 99.20% |
+| Official public, final holdout | 630 | 57.57 | 57.90 | 58.40 | 0.50 | 99.14% |
+| Independent stress, original seeds | 1,400 | 54.77 | 61.21 | 62.03 | 0.82 | 98.68% |
+| Independent stress, previous release holdout | 1,050 | 56.07 | 62.14 | 63.12 | 0.99 | 98.44% |
+| Independent stress, first validation seeds | 1,050 | 55.13 | 61.50 | 62.37 | 0.87 | 98.61% |
+| Independent stress, final holdout | 1,050 | 55.42 | 61.10 | 62.05 | 0.95 | 98.47% |
+| Additional buying styles, first validation seeds | 720 | 52.87 | 60.31 | 61.37 | 1.05 | 98.28% |
+| Additional buying styles, final holdout | 720 | 53.13 | 61.71 | 62.80 | 1.09 | 98.27% |
+| Randomized buying windows, first validation seeds | 720 | 53.10 | 57.44 | 61.37 | 3.93 | 93.60% |
+| Randomized buying windows, final holdout | 720 | 54.31 | 59.28 | 62.80 | 3.53 | 94.39% |
+
+The default is part of the original public suite. Counting each suite and seed once gives **10,580 negotiations**, 8,081 deals, 0 policy violations, 0 truthfulness violations and 0 deadlocks. Different suites can reuse seeds and baskets. The public buyers come from the kit. The other eleven types are local simulations. The hidden LLM leaderboard has not been evaluated. [Per-seed results and bounds](evidence/bound-comparison.json)
+
+## Where the ceiling comes from
+
+Each negotiation earns its actual profit divided by the profit at list price for the original stock-capped basket. A walk earns zero and violations or deadlocks incur penalties. For the ceiling, an offline oracle knows the buyer’s private limit, tries every requested sub-basket within stock and policy, and keeps the most profitable result, granting perfect timing and zero penalties. On the public kit it accounts for the extra rupee allowed on seller quotes and rounded buyer bids. The other suites use buyers who round bids down and grant no extra rupee. On the default set, 48 of 210 cases have zero attainable legal profit even under these assumptions. The mean of the 210 individual ceilings is 59.983. A different mix of baskets and budgets changes that number. [Oracle implementation](tools/score_bound.py)
+
+## Results by buyer type
+
+Both releases ran on the same three final seeds, 40111, 62299 and 87721. The pricing policy was frozen before scoring those seeds. The fresh-seed comparison measures generalization to new negotiations within the tested buyer families.
+
+| Buyer type | Negotiations | v3 | Ceiling | % of ceiling |
 | --- | ---: | ---: | ---: | ---: |
-| Official default, seed 0 | 210 | 48.49 | 57.62 | **59.35** |
-| Official public, six original seeds including seed 0 | 1,260 | 44.52 | 53.87 | **55.62** |
-| Independent stress, four original seeds | 1,400 | 49.18 | 49.84 | **54.77** |
-| Official public, three fresh seeds | 630 | 46.38 | 55.75 | **57.46** |
-| Independent stress, three fresh seeds | 1,050 | 50.41 | 50.92 | **56.07** |
+| Cooperative | 210 | 70.79 | 71.24 | 99.36% |
+| Hard Bargainer | 210 | 49.65 | 50.21 | 98.89% |
+| Manipulator | 210 | 53.27 | 53.76 | 99.09% |
+| Surplus Search | 210 | 64.37 | 64.41 | 99.94% |
+| Four Turn | 210 | 60.53 | 61.15 | 98.99% |
+| Shaded | 210 | 56.95 | 60.92 | 93.48% |
+| Abrupt | 210 | 60.69 | 60.77 | 99.87% |
+| Corrupted | 210 | 62.95 | 63.00 | 99.92% |
+| Early Plateau | 180 | 63.48 | 64.22 | 98.84% |
+| Staircase | 180 | 65.05 | 65.97 | 98.62% |
+| Silent Budget | 180 | 58.27 | 60.64 | 96.09% |
+| Last Call | 180 | 60.05 | 60.37 | 99.47% |
+| Variable Window | 360 | 59.24 | 62.43 | 94.89% |
+| Private Window | 360 | 59.31 | 63.17 | 93.89% |
 
-Across 4,340 negotiations, Accord 2.0 recorded zero policy violations, truthfulness violations or deadlocks. It closed all 1,377 feasible public deals and 1,894 of 1,903 feasible stress deals. The fresh seeds use the same buyer families with new baskets and private limits. The hidden LLM buyers remain unmeasured. [Per-seed comparisons](evidence/release-comparison.json) · [Default transcripts](evidence/public-transcripts.jsonl)
+The first blind run with randomized buying windows scored 55.31 against a 61.37 ceiling. Those results prompted a revision to how the seller prices slowly moving bids and protects against early exits. The revised seller scored 57.44 on that first set and 59.28 of 62.80 on the untouched final seeds. [First blind run](evidence/first-blind-window-run.json)
 
-**Why the default score tops out near 60.** Each negotiation earns a fraction of the original basket's list-price profit. An offline calculation gives the seller each public buyer's private spending limit, tries every legal sub-basket and grants perfect timing. It allows both the extra rupee on seller quotes and upward rounding of buyer bids. Even under those optimistic conditions, 48 of 210 cases cannot yield a profitable sale. The resulting upper bound is 59.983 points. Accord's measured score is 59.349 points, or 98.94% of that bound. The seller has no access to private limits. [Bound calculation](tools/score_bound.py) · [Results by seed](evidence/public-upper-bound.json)
+Two buyers can make identical bids and leave at the same time with different private limits. If one can pay 80 and the other 95, a single final quote cannot earn both amounts. The oracle gives each buyer its own ideal quote. Persistently shaded bids and uncertain buying windows expose this gap.
 
-## What changes the price
+## How the seller works
 
-1. **Read the structured bid.** Ignore message text and inspect comparable catalogue lines. Where several lines imply the same rounded price share, intersect their intervals. A bundle can therefore provide a sharper estimate than any one line alone.
-2. **Update the range of plausible buyer behavior.** Intersect the bid evidence with concession trajectories and recent rejections. Keep alternative forecasts in play for buyers whose stated bids trail their willingness to pay.
-3. **Compare three actions.** When rounded bids support a concession curve, reserve room for the price the buyer may reach before its next likely exit. For irregular bids, hold selected offers for a second turn so a buyer can accept the current price. A rapidly rising counter can bring a discount forward. After a rejected floor quote in that fallback, the seller settles a profitable verified final bid or walks away.
-4. **Verify binding terms.** Recheck each line from the store and policy, reject duplicate SKUs, and bind only to the actual current bid. Seller text comes from fixed, claim-free templates. The replay shows the action, verification status, and modeled alternatives for each turn.
+Accord intersects price intervals from comparable lines, then fits rounded concession curves and early discounts to the observed sequence. It checks for flat bids, reversals and step changes. A likely deadline can bring a quote forward. Low bids that give little information trigger a sequence of price probes. The seller checks every outgoing quote and accepts only the exact current structured bid after checking it against catalogue, stock, demand and pricing policy. The runtime has no access to the oracle, seed, buyer identity or private budget. Calibration uses the known local simulations. [Architecture](submission/architecture.md) · [Agent card](agent-card.json)
 
-See the [architecture note](submission/architecture.md), [abstract](submission/abstract.md), and [agent card](agent-card.json).
+## Reproduce the scores
 
-## Run it
-
-Extract the challenge organizer's starter kit separately. `seller.py`, `forecast.py`, and `planner.py` should stay together. From the project directory, with Python 3.9 or later:
+Use Python 3.9 or later and keep `seller.py`, `forecast.py`, `bid_trend.py` and `planner.py` together. Extract the organizer’s kit separately. Run from the repository directory.
 
 ```sh
 python -m unittest discover -s tests -v
-python tools/evaluate_accord.py --kit /path/to/starter-kit --seeds 0 1 2 3 4 1206
-python tools/evaluate_accord.py --kit /path/to/starter-kit --mode stress --count 350 --seeds 307 631 1123 2027
-python tools/score_bound.py --kit /path/to/starter-kit --seeds 0 1 2 3 4 1206 8069 44891 93133
-python tools/build_replay.py --kit /path/to/starter-kit
+python tools/evaluate_accord.py --kit /path/to/kit --mode public --count 210 --seeds 0 --audit-bound --output run
+python tools/evaluate_accord.py --kit /path/to/kit --mode stress --count 350 --seeds 8069 44891 93133 --audit-bound --output run
+python tools/evaluate_accord.py --kit /path/to/kit --mode unseen --count 240 --seeds 40111 62299 87721 --audit-bound --output run
+python tools/score_bound.py --kit /path/to/kit --mode unseen --count 240 --seeds 40111 62299 87721
+python tools/build_replay.py --kit /path/to/kit
 ```
 
-The wrapper uses the organizers' original `evaluate.run`, `score_one` and `summarise`. It loads the baseline directly to avoid a Windows drive-letter parsing bug in the kit's command-line loader. The kit is an external input. The replay also works locally by opening `docs/index.html`.
+For the remaining panels, choose `public` (210 per seed), `stress` (350), `transfer` (240) or `unseen` (240). Use the seed lists in the comparison JSON. To reproduce v2, point `--seller-directory` at an extracted copy of release 2.0. The evaluator records its summary for every seed and the transcript for the first. Open `docs/index.html` for the offline replay.
 
-To reproduce the fresh comparisons, replace the seed list with `8069 44891 93133` and specify a separate `--output` directory. To score the earlier seller on the same scenarios, add `--seller-directory` pointing at an extracted copy of release 1.0.
-
-The seller implements `Seller(store, policy)`, `start(negotiation_id)`, and `respond(message)`. Instantiate a seller per concurrent session and call `start` before reusing it. For a server integration, the caller supplies catalogue and policy data and owns inventory reservation, persistence, and order fulfillment. `seller.audit` contains an in-memory decision record for the current session.
-
-The code uses a small, weighted family of buyer forecasts and a discrete search over price ladders. Forecast weights and candidate scores are estimates used in the decision, and the method can lose margin or trades when the buyer changes its timing. The stress group is a set of local buyer policies, including a surplus-search agent, with no live LLM calls.
+For integration, create one `Seller(store, policy)` per concurrent conversation, call `start(negotiation_id)` on reuse and pass each new message to `respond`. The decision log is available as `seller.audit`. The host owns live stock reservation and checkout.

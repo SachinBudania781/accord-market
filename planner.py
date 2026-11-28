@@ -1,6 +1,7 @@
 """Finite-horizon price ladders with explicit accept and walk alternatives."""
 
 from typing import NamedTuple
+from bid_trend import interval_limit, probe_amount
 
 
 class Decision(NamedTuple):
@@ -27,7 +28,7 @@ def quantiles(points, levels):
     return result
 
 
-def choose(basket, worlds, turn, horizon, cap, bid_value, confidence, opening, rounded, observations):
+def choose(basket, worlds, turn, horizon, cap, bid_value, confidence, opening, rounded, observations, supported):
     floor, top = basket.floor, basket.top
     first = [(w.thresholds[0] * top, w.weight) for w in worlds]
     candidates = {floor, cap}
@@ -49,30 +50,47 @@ def choose(basket, worlds, turn, horizon, cap, bid_value, confidence, opening, r
     if learning:
         outlook = [(w.thresholds[checkpoint - turn] * top, w.weight) for w in worlds]
         future_quote = quantiles(outlook, (.78,))[0]
-        quote_minimum = min(cap, max(quote_minimum, int(future_quote)))
+        quote_minimum = min(cap, max(quote_minimum, int(future_quote + .022 * top)))
     if not rounded and 1 < turn < horizon:
-        # Collect actual accept/reject evidence when bids are a poor valuation signal.
-        progress = (turn - 1) * 9 / max(1, horizon - 1)
-        # Test a price for two turns so a buyer waiting for the next cut can accept.
-        # A fast-rising counter signals urgency and warrants a fourth-turn quote.
-        movement = (observations[-1].center - opening) if observations else 0
-        urgent = opening is not None and opening >= .58 and movement > .05 and progress <= 3.5
-        ladder = (1, .74, .74, .10 if urgent else .48, .48, .26, .26, 0, 0, 0)
-        index = min(8, int(progress))
-        fraction = ladder[index] + (progress - index) * (ladder[index + 1] - ladder[index])
-        center = floor + (top - floor) * fraction
-        quote_minimum = quote_maximum = min(cap, max(floor, int(center)))
+        center = probe_amount(basket, observations, turn, horizon)
+        quote_minimum = quote_maximum = min(cap, max(floor, center))
+    if supported is not None and turn in (checkpoint, horizon) and supported * top >= floor:
+        quote_minimum = quote_maximum = min(cap, max(floor, supported * top + .99))
     candidates.add(quote_minimum)
     best_value, best_amount, alternatives = -1, None, []
     quote_cache = {}
 
     def quote_at(amount):
-        amount = max(floor, min(cap, int(amount)))
+        amount = max(floor, min(cap, round(amount, 4)))
         if amount not in quote_cache:
             lines = basket.quote(amount)
-            actual = sum(line["qty"] * line["unit_price"] for line in lines)
+            actual = round(sum(line["qty"] * line["unit_price"] for line in lines), 8)
             quote_cache[amount] = actual, lines
         return quote_cache[amount]
+
+    estimate = None
+    if turn == horizon:
+        estimate = interval_limit([o for o in observations if o.coherent], horizon, turn) if not rounded else None
+        limit = supported if rounded else (estimate[0] if estimate and estimate[1] else None)
+        if limit is None and observations:
+            limit = min(observations[-1].center, observations[-1].lower)
+        if limit is not None:
+            subset = basket.smaller_offer(limit, .98 if rounded else 0)
+            if subset:
+                profit = sum(i["qty"] * (i["unit_price"] - p.cost)
+                             for i in subset for p, _ in basket.lines if p.sku == i["sku"])
+                value = profit / basket.potential
+                if bid_value is None or value > bid_value:
+                    return Decision("offer", "affordable_subbasket", subset, value, [])
+    if turn == horizon and not rounded:
+        if estimate and estimate[0] * top >= floor and estimate[1]:
+            actual, lines = quote_at(estimate[0] * top)
+            if bid_value is not None and bid_value >= basket.value(actual):
+                return Decision("accept", "final_verified_bid", [], bid_value, [])
+            return Decision("offer", "fitted_terminal_quote", lines, basket.value(actual), [])
+        if bid_value is not None:
+            return Decision("accept", "final_verified_bid", [], bid_value, [])
+        return Decision("walk_away", "no_supported_final_price", [], 0, [])
 
     thresholds = [tuple(p * top + .95 for p in w.thresholds) for w in worlds]
     for wanted in sorted({max(quote_minimum, min(quote_maximum, int(x))) for x in candidates}, reverse=True):
@@ -120,12 +138,14 @@ def choose(basket, worlds, turn, horizon, cap, bid_value, confidence, opening, r
     take_threshold = max(0.0, best_value - premium)
     if learning:
         take_threshold = max(take_threshold, basket.value(quote_minimum))
+    if supported is not None and turn in (checkpoint, horizon) and supported * top >= floor:
+        take_threshold = basket.value(quote_at(quote_minimum)[0])
+    if not rounded and turn < horizon:
+        # A binding bid below the next posted probe would prematurely give up
+        # the option of learning from the response to that probe.
+        take_threshold = max(take_threshold, basket.value(quote_at(quote_minimum)[0]))
     if bid_value is not None and bid_value >= take_threshold:
         return Decision("accept", "binding_bid_wins", [], best_value, alternatives)
-    if turn == horizon and not rounded and cap == floor:
-        if bid_value is not None and bid_value > 0:
-            return Decision("accept", "final_verified_bid", [], best_value, alternatives)
-        return Decision("walk_away", "floor_already_rejected", [], best_value, alternatives)
     if turn == horizon and best_value <= 0:
         return Decision("walk_away", "final_quote_has_nonpositive_value", [], best_value, alternatives)
     return Decision("offer", "terminal_offer" if turn == horizon else "priced_continuation",

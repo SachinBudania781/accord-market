@@ -62,9 +62,13 @@
     </section>
     <section class="benchmark-section" id="benchmark">
       <div class="shell">
-        <div class="eyebrow">Reproducible evidence</div><h2>Two ways to test it</h2>
+        <div class="eyebrow">Reproducible evidence</div><h2>How close is each score to its ceiling?</h2>
         <div class="metrics-grid" id="metrics"></div>
-        <p class="benchmark-note">The public kit uses scripted buyers. The independent suite includes buyers that shade bids, exit early, or corrupt structured lines. Hidden agentic buyer performance is unmeasured.</p>
+        <p class="benchmark-note">Each ceiling gives an offline oracle the buyer’s private limit and perfect timing. Accord sees the bids and the store policy. The comparisons below use the same three new seeds for both releases.</p>
+        <div class="table-scroll"><table class="score-table"><caption>Results by buyer type on new seeds</caption>
+          <thead><tr><th scope="col">Buyer</th><th scope="col">v2</th><th scope="col">v3</th><th scope="col">Ceiling</th><th scope="col">Gap</th><th scope="col">% of ceiling</th></tr></thead>
+          <tbody id="buyer-metrics"></tbody></table></div>
+        <p class="benchmark-note">The last two buyer types use randomized buying windows. After a first blind test exposed early exits, we revised the seller and tested all fourteen types on three further seeds. All buyers shown here are local simulations. The organizers’ hidden leaderboard remains unmeasured.</p>
       </div>
     </section>
   </main>

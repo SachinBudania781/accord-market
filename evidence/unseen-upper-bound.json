@@ -1,0 +1,66 @@
+{
+  "suite": "unseen",
+  "method": "Private reservation oracle over all legal sub-baskets; buyer-specific rounding and acceptance allowance; zero penalties",
+  "runs": [
+    {
+      "seed": 19001,
+      "count": 240,
+      "upper_bound": 62.01616744189551,
+      "zero_profit_cases": 55,
+      "by_buyer": {
+        "variable_window": 65.87640668203557,
+        "private_window": 58.15592820175546
+      }
+    },
+    {
+      "seed": 39023,
+      "count": 240,
+      "upper_bound": 61.15787784580418,
+      "zero_profit_cases": 52,
+      "by_buyer": {
+        "variable_window": 59.72821502112775,
+        "private_window": 62.58754067048059
+      }
+    },
+    {
+      "seed": 73061,
+      "count": 240,
+      "upper_bound": 60.928301221470484,
+      "zero_profit_cases": 55,
+      "by_buyer": {
+        "variable_window": 63.039213305985484,
+        "private_window": 58.81738913695549
+      }
+    },
+    {
+      "seed": 40111,
+      "count": 240,
+      "upper_bound": 65.9837791216964,
+      "zero_profit_cases": 38,
+      "by_buyer": {
+        "variable_window": 67.13792870382082,
+        "private_window": 64.829629539572
+      }
+    },
+    {
+      "seed": 62299,
+      "count": 240,
+      "upper_bound": 59.24458801009184,
+      "zero_profit_cases": 61,
+      "by_buyer": {
+        "variable_window": 57.66921884893629,
+        "private_window": 60.819957171247395
+      }
+    },
+    {
+      "seed": 87721,
+      "count": 240,
+      "upper_bound": 63.17251059473507,
+      "zero_profit_cases": 54,
+      "by_buyer": {
+        "variable_window": 62.49032955036018,
+        "private_window": 63.85469163910996
+      }
+    }
+  ]
+}

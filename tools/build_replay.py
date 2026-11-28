@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def value(items):
-    return sum(line["qty"] * line["unit_price"] for line in items) if items else None
+    return round(sum(line["qty"] * line["unit_price"] for line in items), 2) if items else None
 
 
 def load(path):
@@ -59,7 +59,9 @@ def main():
     compact = lambda data: [{"seed": row["seed"], **{k: {f: row[k][f] for f in ("score", "n", "policy", "truth", "deadlocks", "feasible_deal_rate")} for k in ("baseline", "accord")}} for row in data]
     bounds = load(args.evidence / "public-upper-bound.json")["runs"]
     bound = next(row for row in bounds if row["seed"] == public[0]["seed"] and row["count"] == public[0]["accord"]["n"])
-    payload = {"cases": cases, "public": compact(public), "stress": compact(stress), "defaultBound": bound}
+    comparison = load(args.evidence / "bound-comparison.json")
+    payload = {"cases": cases, "public": compact(public), "stress": compact(stress), "defaultBound": bound,
+               "groups": comparison["groups"], "buyerTypes": comparison["new_seed_buyer_types"]}
     (ROOT / "docs/replay-data.js").write_text("window.ACCORD_DATA = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     print([(case["id"], case["name"], case["dealTotal"]) for case in cases])
 

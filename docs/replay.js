@@ -2,7 +2,7 @@
 
 const data = window.ACCORD_DATA;
 const $ = (id) => document.getElementById(id);
-const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const cash = (value) => value == null ? "—" : rupees.format(value);
 const selectedCase = () => data.cases[Number($("case").value)];
 let timer = null;
@@ -108,18 +108,16 @@ function moveTo(turn) {
   renderTurn();
 }
 
-function metric(title, rows) {
-  const sum = (key, field) => rows.reduce((n, row) => n + row[key][field], 0);
-  const mean = (key) => (sum(key, "score") / rows.length).toFixed(1);
+function metric(title, row) {
   const card = document.createElement("article");
   card.className = "metric-card";
   const heading = document.createElement("h3");
   heading.textContent = title;
   const result = document.createElement("p");
   result.className = "metric-number";
-  result.textContent = `${mean("accord")} vs ${mean("baseline")}`;
+  result.textContent = `${row.score.toFixed(2)} / ${row.bound.toFixed(2)}`;
   const detail = document.createElement("p");
-  detail.textContent = `${sum("accord", "n").toLocaleString()} negotiations · ${sum("accord", "policy") + sum("accord", "truth")} violations · ${sum("accord", "deadlocks")} deadlocks`;
+  detail.textContent = `${row.capture.toFixed(2)}% of ceiling · ${row.n.toLocaleString()} negotiations · ${row.gap.toFixed(2)} points left`;
   card.append(heading, result, detail);
   return card;
 }
@@ -157,7 +155,23 @@ const headline = data.public[0];
 $("hero-score").textContent = headline.accord.score.toFixed(2);
 $("hero-comparison").textContent = `vs ${headline.baseline.score.toFixed(1)} baseline · ${(headline.accord.score - headline.baseline.score).toFixed(1)} points gained`;
 $("hero-foot").textContent = `Calculated upper bound ${data.defaultBound.upper_bound.toFixed(2)} points · ${data.defaultBound.zero_profit_cases} of ${headline.accord.n} cases have no profitable legal deal.`;
-$("metrics").append(metric("Official public buyers", data.public), metric("Independent stress buyers", data.stress));
+const suiteNames = {public: "Official public buyers", stress: "Independent stress buyers", transfer: "Additional buying styles", unseen: "Randomized buying windows"};
+for (const group of data.groups.filter(row => row.split === "new seeds")) {
+  $("metrics").append(metric(suiteNames[group.suite], group));
+}
+for (const [buyer, row] of Object.entries(data.buyerTypes)) {
+  const tr = document.createElement("tr");
+  const title = document.createElement("th");
+  title.scope = "row";
+  title.textContent = buyer.replaceAll("_", " ").replace(/^./, c => c.toUpperCase());
+  tr.append(title);
+  for (const key of ["v2", "score", "bound", "gap", "capture"]) {
+    const cell = document.createElement("td");
+    cell.textContent = row[key].toFixed(2) + (key === "capture" ? "%" : "");
+    tr.append(cell);
+  }
+  $("buyer-metrics").append(tr);
+}
 $("round").max = selectedCase().steps.length;
 renderTurn();
 new ResizeObserver(() => draw(selectedCase(), Number($("round").value))).observe($("chart"));

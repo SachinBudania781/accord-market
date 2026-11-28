@@ -20,6 +20,17 @@ def line(sku="Q1", qty=1, price=2100):
 
 
 class SellerTests(unittest.TestCase):
+    def test_partial_offer_respects_previous_prices_and_original_demand(self):
+        seller = self.seed([line("Q1", 2, 1700), line("Q2", 2, 640)])
+        basket = seller.basket
+        offer = basket.smaller_offer(.785, 0)
+        self.assertIsNotNone(offer)
+        self.assertEqual(seller._certificate(offer)[0], "verified")
+        self.assertTrue(all(i["unit_price"] <= seller.catalog[i["sku"]].list_price for i in offer))
+        total = sum(i["unit_price"] * i["qty"] for i in offer)
+        listed = sum(seller.catalog[i["sku"]].list_price * i["qty"] for i in offer)
+        self.assertLessEqual(total, .785 * listed)
+
     def test_one_turn_policy(self):
         seller = Seller(STORE, {**POLICY, 'max_rounds': 1})
         action = seller.respond({'type': 'request', 'items': [line(price=2200)]})

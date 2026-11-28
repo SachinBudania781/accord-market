@@ -12,6 +12,8 @@ class Observation(NamedTuple):
     center: float
     coherent: bool
     quantum: int
+    unit_lower: float = 0.0
+    unit_upper: float = 1.0
 
 
 class World(NamedTuple):
@@ -45,18 +47,19 @@ def area(vertices):
 
 def trajectory_fits(observations, rejections, turn, horizon, floor):
     if len(observations) < 2 or observations[0].turn or not all(o.coherent for o in observations):
-        return []
+        return [], None
     opening = observations[0]
     slack = .00001 if all(o.quantum == 10 for o in observations) else .0003
     lo = max(0.0, opening.lower - slack)
     hi = min(1.0, opening.upper + slack)
     if lo >= hi:
-        return []
+        return [], None
     base = [(lo, lo), (hi, hi), (hi, 1.0), (lo, 1.0)]
     scale = area(base)
     if scale < 1e-12:
-        return []
+        return [], None
     worlds = []
+    supports = []
     for deadline in sorted({max(2, round(horizon * f)) for f in (.4, .6, .8, 1, 1.2)}):
         for power in (.5, .7, 1.0, 1.5, 2.0, 2.5, 3.0):
             def progress(t):
@@ -75,6 +78,11 @@ def trajectory_fits(observations, rejections, turn, horizon, floor):
             likelihood = (area(vertices) / scale) ** .55
             if likelihood < 1e-7:
                 continue
+            calibrated = ((power == .7 and deadline == round(.6*horizon))
+                          or (power in (2.0, 2.5) and deadline == horizon))
+            if calibrated and deadline >= turn:
+                step = progress(turn)
+                supports.append(min((1-step)*a + step*r for a, r in vertices))
             prior = (4.5 if deadline == horizon else 1.0) * (0.40 if deadline > horizon else 1.0)
             if opening.center > floor - .02 and deadline == round(horizon * .6):
                 prior *= 2.2
@@ -87,7 +95,7 @@ def trajectory_fits(observations, rejections, turn, horizon, floor):
                 values = tuple(anchor + (reservation - anchor) * progress(t) for t in range(turn, horizon + 1))
                 plausibility = .66 if reservation < floor else 1.0
                 worlds.append(World(values, deadline, exit_chance, likelihood * prior * density * survival * plausibility))
-    return worlds
+    return worlds, min(supports) if supports else None
 
 
 def noisy_fits(observations, rejections, turn, horizon, floor):
@@ -127,9 +135,11 @@ def noisy_fits(observations, rejections, turn, horizon, floor):
 
 
 def forecast(observations, rejections, turn, horizon, floor):
-    precise = trajectory_fits(observations, rejections, turn, horizon, floor)
+    precise, calibrated_support = trajectory_fits(observations, rejections, turn, horizon, floor)
     noisy = noisy_fits(observations, rejections, turn, horizon, floor)
     rounded = observations and sum(o.quantum == 10 and o.coherent for o in observations) >= .8 * len(observations)
+    if len(observations) >= 4 and max(o.center for o in observations) - min(o.center for o in observations) < .0001:
+        rounded = False
     evidence_count = len(observations)
     confidence = min(.94, .25 + .15 * max(0, evidence_count - 2)) if precise else 0.0
     if precise and evidence_count >= 4 and observations[-1].turn == turn - 1:
@@ -155,4 +165,7 @@ def forecast(observations, rejections, turn, horizon, floor):
         mass = sum(world.weight for world in group)
         if mass:
             result.extend(world._replace(weight=world.weight * share / mass) for world in group)
-    return result, confidence, bool(rounded)
+    supported = None
+    if rounded and precise and len(observations) >= 4 and observations[-1].turn >= turn - 2:
+        supported = calibrated_support if calibrated_support is not None else min(w.thresholds[0] for w in precise)
+    return result, confidence, bool(rounded), supported

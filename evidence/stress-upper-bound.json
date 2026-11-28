@@ -1,0 +1,175 @@
+{
+  "suite": "stress",
+  "method": "Private reservation oracle over all legal sub-baskets; buyer-specific rounding and acceptance allowance; zero penalties",
+  "runs": [
+    {
+      "seed": 307,
+      "count": 350,
+      "upper_bound": 62.543486231280184,
+      "zero_profit_cases": 75,
+      "by_buyer": {
+        "surplus_search": 66.53708913886139,
+        "four_turn": 62.05514096039947,
+        "shaded": 59.612920085995356,
+        "abrupt": 62.61430232215442,
+        "corrupted": 61.89797864899029
+      }
+    },
+    {
+      "seed": 631,
+      "count": 350,
+      "upper_bound": 63.700082406934044,
+      "zero_profit_cases": 73,
+      "by_buyer": {
+        "surplus_search": 61.834178649481466,
+        "four_turn": 69.96774275694587,
+        "shaded": 60.86109965826855,
+        "abrupt": 62.274362071092625,
+        "corrupted": 63.56302889888173
+      }
+    },
+    {
+      "seed": 1123,
+      "count": 350,
+      "upper_bound": 60.244667790252706,
+      "zero_profit_cases": 87,
+      "by_buyer": {
+        "surplus_search": 63.12781479972047,
+        "four_turn": 64.05922790965734,
+        "shaded": 55.67542662848485,
+        "abrupt": 57.21987470997295,
+        "corrupted": 61.14099490342794
+      }
+    },
+    {
+      "seed": 2027,
+      "count": 350,
+      "upper_bound": 61.62548758629078,
+      "zero_profit_cases": 83,
+      "by_buyer": {
+        "surplus_search": 68.71649044862127,
+        "four_turn": 63.763583213320786,
+        "shaded": 51.222552892876784,
+        "abrupt": 63.52518676199621,
+        "corrupted": 60.89962461463886
+      }
+    },
+    {
+      "seed": 8069,
+      "count": 350,
+      "upper_bound": 65.32554949613198,
+      "zero_profit_cases": 68,
+      "by_buyer": {
+        "surplus_search": 71.32382441592114,
+        "four_turn": 64.69850423822515,
+        "shaded": 58.415359507752974,
+        "abrupt": 62.65122870848582,
+        "corrupted": 69.53883061027481
+      }
+    },
+    {
+      "seed": 44891,
+      "count": 350,
+      "upper_bound": 62.77959156581275,
+      "zero_profit_cases": 77,
+      "by_buyer": {
+        "surplus_search": 54.879586514037214,
+        "four_turn": 70.54522203411605,
+        "shaded": 62.10281041915307,
+        "abrupt": 59.31010345271207,
+        "corrupted": 67.06023540904538
+      }
+    },
+    {
+      "seed": 93133,
+      "count": 350,
+      "upper_bound": 61.264221997043,
+      "zero_profit_cases": 77,
+      "by_buyer": {
+        "surplus_search": 61.690327356206076,
+        "four_turn": 65.07505888965709,
+        "shaded": 60.272667324513975,
+        "abrupt": 56.16144701834713,
+        "corrupted": 63.12160939649073
+      }
+    },
+    {
+      "seed": 19001,
+      "count": 350,
+      "upper_bound": 63.22266810028676,
+      "zero_profit_cases": 79,
+      "by_buyer": {
+        "surplus_search": 66.4184554835677,
+        "four_turn": 62.23756042914199,
+        "shaded": 56.658429912503514,
+        "abrupt": 60.54890063955878,
+        "corrupted": 70.24999403666182
+      }
+    },
+    {
+      "seed": 39023,
+      "count": 350,
+      "upper_bound": 61.547953371597465,
+      "zero_profit_cases": 80,
+      "by_buyer": {
+        "surplus_search": 58.31009631116654,
+        "four_turn": 61.14257052460334,
+        "shaded": 59.19918051731427,
+        "abrupt": 62.338220755641295,
+        "corrupted": 66.74969874926188
+      }
+    },
+    {
+      "seed": 73061,
+      "count": 350,
+      "upper_bound": 62.33634305353725,
+      "zero_profit_cases": 78,
+      "by_buyer": {
+        "surplus_search": 57.35443021504394,
+        "four_turn": 63.248553612493396,
+        "shaded": 61.1712234039955,
+        "abrupt": 64.29298301417367,
+        "corrupted": 65.6145250219797
+      }
+    },
+    {
+      "seed": 40111,
+      "count": 350,
+      "upper_bound": 64.67043628884682,
+      "zero_profit_cases": 66,
+      "by_buyer": {
+        "surplus_search": 67.75535507845123,
+        "four_turn": 70.19754448755063,
+        "shaded": 59.30539543666931,
+        "abrupt": 59.495129023840136,
+        "corrupted": 66.59875741772282
+      }
+    },
+    {
+      "seed": 62299,
+      "count": 350,
+      "upper_bound": 60.0013941008657,
+      "zero_profit_cases": 90,
+      "by_buyer": {
+        "surplus_search": 62.93294345609344,
+        "four_turn": 50.0495793022247,
+        "shaded": 61.66146850692811,
+        "abrupt": 65.85549166459892,
+        "corrupted": 59.50748757448334
+      }
+    },
+    {
+      "seed": 87721,
+      "count": 350,
+      "upper_bound": 61.47620281915477,
+      "zero_profit_cases": 87,
+      "by_buyer": {
+        "surplus_search": 62.53523411721813,
+        "four_turn": 63.19104210218324,
+        "shaded": 61.79978583832101,
+        "abrupt": 56.952035590191485,
+        "corrupted": 62.902916447859944
+      }
+    }
+  ]
+}

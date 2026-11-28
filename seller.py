@@ -1,6 +1,7 @@
 """Accord seller and auditable policy boundary. Standard library only."""
 
 import math
+from itertools import product as combinations
 from typing import NamedTuple
 
 from forecast import Observation, forecast
@@ -48,16 +49,42 @@ class Basket:
         result = []
         for product, quantity in self.lines:
             floor = math.ceil(product.floor)
-            price = floor + math.floor((product.list_price - floor) * fraction + 1e-9)
+            price = floor + math.floor((product.list_price - floor) * fraction * 100 + 1e-8) / 100
+            price = round(price, 2)
             result.append({"sku": product.sku, "qty": quantity, "unit_price": price})
         return result
+
+    def smaller_offer(self, share, allowance):
+        if len(self.lines) < 2 or share * self.top + allowance >= self.floor:
+            return None
+        counts = [q for _, q in self.lines]
+        if math.prod(q + 1 for q in counts) <= 512:
+            choices = combinations(*(range(q + 1) for q in counts))
+        else:
+            choices = (tuple(q if i == j else 0 for j, q in enumerate(counts)) for i in range(len(counts)))
+        caps = {line["sku"]: line["unit_price"] for line in self.last_lines}
+        best_profit, best_lines = 0, None
+        for quantities in choices:
+            if not any(quantities):
+                continue
+            part = Basket(tuple(Line(p, q) for (p, _), q in zip(self.lines, quantities) if q))
+            target = min(part.top, share * part.top + allowance)
+            if target < part.floor or target - part.cost <= best_profit:
+                continue
+            lines = part.quote(target)
+            for line in lines:
+                line["unit_price"] = min(line["unit_price"], caps.get(line["sku"], line["unit_price"]))
+            profit = total(lines) - part.cost
+            if profit > best_profit:
+                best_profit, best_lines = profit, lines
+        return best_lines
 
     def value(self, amount):
         return (amount - self.cost) / self.potential
 
 
 def total(lines):
-    return sum(line["unit_price"] * line["qty"] for line in lines)
+    return round(sum(line["unit_price"] * line["qty"] for line in lines), 8)
 
 
 VOICE = {
@@ -155,11 +182,14 @@ class Seller:
         center = amount / listed
         quantum = 10 if all(price % 10 == 0 for price, _, _ in evidence) else 1
         lower = max((price - quantum / 2) / top for price, top, _ in evidence)
-        upper = min((price + quantum / 2) / top for price, top, _ in evidence)
+        # Whole-rupee bids may be truncated or rounded to the nearest unit.
+        upper = min((price + (1 if quantum == 1 else quantum / 2)) / top for price, top, _ in evidence)
         coherent = lower <= upper
         if not coherent:
             lower, upper = center - .012, center + .012
-        self.observations.append(Observation(self.round - 1, lower, upper, center, coherent, quantum))
+        unit_lower = max(price / top for price, top, _ in evidence)
+        unit_upper = min((price + 1) / top for price, top, _ in evidence)
+        self.observations.append(Observation(self.round - 1, lower, upper, center, coherent, quantum, unit_lower, unit_upper))
 
     def respond(self, message):
         self.round += 1
@@ -182,9 +212,9 @@ class Seller:
             return self._finish("accept", "bid_matches_quote", certificate=status, bid_value=bid_value)
 
         cap = self.previous if self.previous is not None else basket.top
-        scenarios, confidence, rounded = forecast(self.observations, self.rejections, self.round, self.horizon, basket.floor / basket.top)
+        scenarios, confidence, rounded, supported = forecast(self.observations, self.rejections, self.round, self.horizon, basket.floor / basket.top)
         opening = self.observations[0].center if self.observations else None
-        decision = choose(basket, scenarios, self.round, self.horizon, cap, bid_value, confidence, opening, rounded, self.observations)
+        decision = choose(basket, scenarios, self.round, self.horizon, cap, bid_value, confidence, opening, rounded, self.observations, supported)
         facts = {"certificate": status, "bid_value": bid_value, "model_weight": confidence,
                  "bid_share": self.observations[-1].center if self.observations and self.observations[-1].turn == self.round - 1 else None,
                  "price_interval": [self.observations[-1].lower, self.observations[-1].upper] if self.observations else None,

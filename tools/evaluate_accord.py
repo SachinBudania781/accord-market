@@ -18,7 +18,8 @@ def main():
     parser.add_argument("--kit", type=Path, required=True, help="extracted organizer kit directory")
     parser.add_argument("--output", type=Path, default=ROOT / "evidence")
     parser.add_argument("--seller-directory", type=Path, default=ROOT, help="seller source directory for comparing releases")
-    parser.add_argument("--mode", choices=("public", "stress"), default="public")
+    parser.add_argument("--mode", choices=("public", "stress", "transfer", "unseen"), default="public")
+    parser.add_argument("--audit-bound", action="store_true", help="Check every recorded seller score against the offline oracle")
     parser.add_argument("--seeds", type=int, nargs="+", default=[0])
     parser.add_argument("--count", type=int, default=210)
     parser.add_argument("--prior", type=Path, help="optional local prior seller, loaded by module path")
@@ -30,6 +31,9 @@ def main():
     import harness
     import seller
     import stress_buyers
+    import transfer_buyers
+    import unseen_buyers
+    from score_bound import optimistic_value
 
     if not options.kit.joinpath("evaluate.py").is_file():
         parser.error("--kit must point to the extracted organizer starter kit")
@@ -40,7 +44,8 @@ def main():
         classes["prior"] = importlib.import_module(options.prior.stem).Seller
 
     store, policy = harness.load_store(), harness.load_policy()
-    opponents = buyers.BUYERS if options.mode == "public" else stress_buyers.BUYERS
+    opponents = {"public": buyers.BUYERS, "stress": stress_buyers.BUYERS, "transfer": transfer_buyers.BUYERS,
+                 "unseen": unseen_buyers.BUYERS}[options.mode]
     options.output.mkdir(exist_ok=True, parents=True)
     runs = []
     for seed in options.seeds:
@@ -48,6 +53,10 @@ def main():
         summaries = {}
         for key, cls in classes.items():
             rows, transcripts, times = evaluate.run(cls, scenarios, opponents, store, policy)
+            if options.audit_bound and key == "accord":
+                for row, case, trace in zip(rows, scenarios, transcripts):
+                    assert row["id"] == case["id"] and row["score"] <= optimistic_value(case, store, policy, options.mode) + 1e-7
+                    assert not any("error" in m for m in trace["transcript"] if m["from"] == "seller")
             summary = evaluate.summarise(rows)
             summary["p95_ms"] = sorted(times)[int(.95 * (len(times) - 1))] * 1000
             summary["mean_ms"] = statistics.mean(times) * 1000

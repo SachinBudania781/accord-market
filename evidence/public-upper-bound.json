@@ -1,59 +1,171 @@
 {
-  "method": "Public buyer reservation oracle, every legal sub-basket, optimistic bid rounding and no penalties",
+  "suite": "public",
+  "method": "Private reservation oracle over all legal sub-baskets; buyer-specific rounding and acceptance allowance; zero penalties",
   "runs": [
     {
       "seed": 0,
       "count": 210,
       "upper_bound": 59.98302575219553,
-      "zero_profit_cases": 48
+      "zero_profit_cases": 48,
+      "by_buyer": {
+        "cooperative": 77.42465087836135,
+        "hard_bargainer": 52.8741409193067,
+        "manipulator": 49.65028545891853
+      }
     },
     {
       "seed": 1,
       "count": 210,
       "upper_bound": 59.69386430302011,
-      "zero_profit_cases": 51
+      "zero_profit_cases": 51,
+      "by_buyer": {
+        "cooperative": 76.70894781020367,
+        "hard_bargainer": 49.846180439777505,
+        "manipulator": 52.52646465907919
+      }
     },
     {
       "seed": 2,
       "count": 210,
       "upper_bound": 54.68250551612404,
-      "zero_profit_cases": 62
+      "zero_profit_cases": 62,
+      "by_buyer": {
+        "cooperative": 68.56766777156321,
+        "hard_bargainer": 50.29737544195715,
+        "manipulator": 45.18247333485178
+      }
     },
     {
       "seed": 3,
       "count": 210,
       "upper_bound": 56.27445278051885,
-      "zero_profit_cases": 60
+      "zero_profit_cases": 60,
+      "by_buyer": {
+        "cooperative": 71.3274060277297,
+        "hard_bargainer": 45.449838526302486,
+        "manipulator": 52.04611378752438
+      }
     },
     {
       "seed": 4,
       "count": 210,
       "upper_bound": 55.34156670381344,
-      "zero_profit_cases": 61
+      "zero_profit_cases": 61,
+      "by_buyer": {
+        "cooperative": 70.85083131025009,
+        "hard_bargainer": 46.28568089411581,
+        "manipulator": 48.88818790707442
+      }
     },
     {
       "seed": 1206,
       "count": 210,
       "upper_bound": 52.05976676899075,
-      "zero_profit_cases": 69
+      "zero_profit_cases": 69,
+      "by_buyer": {
+        "cooperative": 69.74258380355064,
+        "hard_bargainer": 45.62213436575707,
+        "manipulator": 40.81458213766452
+      }
     },
     {
       "seed": 8069,
       "count": 210,
       "upper_bound": 58.95829573904653,
-      "zero_profit_cases": 50
+      "zero_profit_cases": 50,
+      "by_buyer": {
+        "cooperative": 74.96802987938787,
+        "hard_bargainer": 54.16249263284567,
+        "manipulator": 47.74436470490606
+      }
     },
     {
       "seed": 44891,
       "count": 210,
       "upper_bound": 60.35114913537861,
-      "zero_profit_cases": 49
+      "zero_profit_cases": 49,
+      "by_buyer": {
+        "cooperative": 76.30709520929688,
+        "hard_bargainer": 56.091264068593446,
+        "manipulator": 48.655088128245524
+      }
     },
     {
       "seed": 93133,
       "count": 210,
       "upper_bound": 55.43265792274793,
-      "zero_profit_cases": 56
+      "zero_profit_cases": 56,
+      "by_buyer": {
+        "cooperative": 68.53807790509569,
+        "hard_bargainer": 48.67559200912833,
+        "manipulator": 49.08430385401979
+      }
+    },
+    {
+      "seed": 19001,
+      "count": 210,
+      "upper_bound": 60.08075778749588,
+      "zero_profit_cases": 50,
+      "by_buyer": {
+        "cooperative": 79.76620543262926,
+        "hard_bargainer": 49.21884251107202,
+        "manipulator": 51.25722541878632
+      }
+    },
+    {
+      "seed": 39023,
+      "count": 210,
+      "upper_bound": 57.682643303556155,
+      "zero_profit_cases": 52,
+      "by_buyer": {
+        "cooperative": 72.31302506922907,
+        "hard_bargainer": 50.923937157663765,
+        "manipulator": 49.81096768377564
+      }
+    },
+    {
+      "seed": 73061,
+      "count": 210,
+      "upper_bound": 56.65883358454333,
+      "zero_profit_cases": 57,
+      "by_buyer": {
+        "cooperative": 76.74078330662417,
+        "hard_bargainer": 51.152233361503704,
+        "manipulator": 42.08348408550211
+      }
+    },
+    {
+      "seed": 40111,
+      "count": 210,
+      "upper_bound": 62.47377843960308,
+      "zero_profit_cases": 39,
+      "by_buyer": {
+        "cooperative": 72.45700051365247,
+        "hard_bargainer": 58.105489864318585,
+        "manipulator": 56.858844940838146
+      }
+    },
+    {
+      "seed": 62299,
+      "count": 210,
+      "upper_bound": 54.22889699904775,
+      "zero_profit_cases": 64,
+      "by_buyer": {
+        "cooperative": 64.94605696594546,
+        "hard_bargainer": 47.19224657715277,
+        "manipulator": 50.54838745404502
+      }
+    },
+    {
+      "seed": 87721,
+      "count": 210,
+      "upper_bound": 58.50229763889799,
+      "zero_profit_cases": 54,
+      "by_buyer": {
+        "cooperative": 76.3198452761775,
+        "hard_bargainer": 45.32745084696534,
+        "manipulator": 53.85959679355115
+      }
     }
   ]
 }

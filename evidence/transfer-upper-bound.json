@@ -1,0 +1,78 @@
+{
+  "suite": "transfer",
+  "method": "Private reservation oracle over all legal sub-baskets; buyer-specific rounding and acceptance allowance; zero penalties",
+  "runs": [
+    {
+      "seed": 19001,
+      "count": 240,
+      "upper_bound": 62.01616744189551,
+      "zero_profit_cases": 55,
+      "by_buyer": {
+        "early_plateau": 65.96883578251898,
+        "staircase": 57.187045799676326,
+        "silent_budget": 65.78397758155214,
+        "last_call": 59.1248106038346
+      }
+    },
+    {
+      "seed": 39023,
+      "count": 240,
+      "upper_bound": 61.15787784580418,
+      "zero_profit_cases": 52,
+      "by_buyer": {
+        "early_plateau": 65.1269400349761,
+        "staircase": 63.466197179695314,
+        "silent_budget": 54.32949000727941,
+        "last_call": 61.708884161265864
+      }
+    },
+    {
+      "seed": 73061,
+      "count": 240,
+      "upper_bound": 60.928301221470484,
+      "zero_profit_cases": 55,
+      "by_buyer": {
+        "early_plateau": 62.88034994806705,
+        "staircase": 62.64682167097823,
+        "silent_budget": 63.198076663903926,
+        "last_call": 54.987956602932755
+      }
+    },
+    {
+      "seed": 40111,
+      "count": 240,
+      "upper_bound": 65.9837791216964,
+      "zero_profit_cases": 38,
+      "by_buyer": {
+        "early_plateau": 66.50833998853571,
+        "staircase": 66.93856765945402,
+        "silent_budget": 67.76751741910593,
+        "last_call": 62.72069141968997
+      }
+    },
+    {
+      "seed": 62299,
+      "count": 240,
+      "upper_bound": 59.24458801009184,
+      "zero_profit_cases": 61,
+      "by_buyer": {
+        "early_plateau": 58.94657267398704,
+        "staircase": 67.2793679161671,
+        "silent_budget": 56.39186502388554,
+        "last_call": 54.36054642632768
+      }
+    },
+    {
+      "seed": 87721,
+      "count": 240,
+      "upper_bound": 63.17251059473507,
+      "zero_profit_cases": 54,
+      "by_buyer": {
+        "early_plateau": 67.21888190440242,
+        "staircase": 63.68163656139981,
+        "silent_budget": 57.761777196317944,
+        "last_call": 64.02774671682012
+      }
+    }
+  ]
+}
