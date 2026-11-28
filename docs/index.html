@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b5f">
+  <title>Accord · Negotiation replay</title>
+  <meta name="description" content="Replay an agent-to-agent sale and inspect the evidence behind each quote.">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="replay-data.js"></script>
+  <script defer src="replay.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-content">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>Accord<span class="brand-period">.</span></a>
+      <nav aria-label="Project"><a href="#replay">Replay</a><a href="#benchmark">Benchmark</a><a href="https://github.com/SachinBudania781/accord-market">GitHub</a></nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div>
+          <div class="context">AgentX · Selling to Machines</div>
+          <h1>Every offer<br>has a reason.</h1>
+          <p>A seller agent that predicts what a buyer might pay, checks every deal against store policy, and records why it acted.</p>
+          <a class="primary" href="#replay">Inspect a negotiation</a>
+        </div>
+        <aside class="hero-card" aria-label="Default public benchmark">
+          <div class="context">Default public benchmark</div>
+          <div class="hero-number" id="hero-score">–</div>
+          <div class="hero-comparison" id="hero-comparison"></div>
+          <div class="hero-card-footer" id="hero-foot"></div>
+        </aside>
+      </div>
+    </section>
+    <section class="shell replay-section" id="replay">
+      <div class="section-title">
+        <div><div class="eyebrow">Judge console</div><h2>Negotiation replay</h2></div>
+        <label class="case-control">Scenario<select id="case"></select></label>
+      </div>
+      <div class="console-layout">
+        <article class="chart-card">
+          <div class="card-head"><h3>Price movement</h3><span id="outcome" class="outcome"></span></div>
+          <div class="legend"><span class="key quote">Seller quote</span><span class="key bid">Comparable buyer bid</span><span class="key floor">Policy floor</span></div>
+          <canvas id="chart" role="img" aria-label="Line chart of buyer bids, seller offers, and policy floor by round"></canvas>
+          <div class="controls">
+            <button id="previous" class="icon-button" aria-label="Previous round">‹</button>
+            <button id="play" class="play">Play</button>
+            <button id="next" class="icon-button" aria-label="Next round">›</button>
+            <label class="scrubber"><span id="round-label" aria-live="polite"></span><input id="round" type="range" min="1" value="1" aria-label="Round"></label>
+          </div>
+        </article>
+        <article class="turn-card">
+          <div class="card-head"><h3>Decision record</h3><button id="twin" class="switch" role="switch" aria-checked="false">Swap buyer text</button></div>
+          <div class="message"><div class="eyebrow">Buyer message</div><p id="buyer"></p></div>
+          <div class="decision"><div><div class="eyebrow">Seller action</div><strong id="action"></strong></div><span id="amount"></span></div>
+          <div class="facts"><div><span>Binding bid</span><strong id="certificate"></strong></div><div><span>Curve model weight</span><strong id="confidence"></strong></div></div>
+          <details><summary>See JSON and candidate scores</summary><pre id="raw"></pre></details>
+        </article>
+      </div>
+    </section>
+    <section class="benchmark-section" id="benchmark">
+      <div class="shell">
+        <div class="eyebrow">Reproducible evidence</div><h2>Two ways to test it</h2>
+        <div class="metrics-grid" id="metrics"></div>
+        <p class="benchmark-note">The public kit uses scripted buyers. The independent suite includes buyers that shade bids, exit early, or corrupt structured lines. Hidden agentic buyer performance is unmeasured.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Accord · AgentX Challenge 2</span><a href="https://github.com/SachinBudania781/accord-market/tree/main/evidence">Benchmark evidence on GitHub</a></footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "Accord",
+  "role": "Seller agent for a supplied catalogue and pricing policy",
+  "protocol": {
+    "transport": "Caller-hosted Python JSON message exchange",
+    "incoming": ["request", "counter", "message", "accept", "walk_away"],
+    "outgoing": ["offer", "accept", "walk_away"],
+    "round_limit": "policy.max_rounds; 10 on the public kit",
+    "binds": "Exact currently priced request or counter; a buyer accept binds the last verified seller quote"
+  },
+  "negotiable": ["Verified stock-capped quantities from the original request", "Bundled line prices within policy"],
+  "seller_text": "Fixed templates; prices and quantities are carried in structured fields",
+  "fairness": "Identical structured histories give identical responses, including when buyer text and line order differ",
+  "runtime": {"external_calls": false, "state": "One negotiation per instance", "checkout": "Host responsibility"}
+}
