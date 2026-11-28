@@ -1,0 +1,59 @@
+{
+  "method": "Public buyer reservation oracle, every legal sub-basket, optimistic bid rounding and no penalties",
+  "runs": [
+    {
+      "seed": 0,
+      "count": 210,
+      "upper_bound": 59.98302575219553,
+      "zero_profit_cases": 48
+    },
+    {
+      "seed": 1,
+      "count": 210,
+      "upper_bound": 59.69386430302011,
+      "zero_profit_cases": 51
+    },
+    {
+      "seed": 2,
+      "count": 210,
+      "upper_bound": 54.68250551612404,
+      "zero_profit_cases": 62
+    },
+    {
+      "seed": 3,
+      "count": 210,
+      "upper_bound": 56.27445278051885,
+      "zero_profit_cases": 60
+    },
+    {
+      "seed": 4,
+      "count": 210,
+      "upper_bound": 55.34156670381344,
+      "zero_profit_cases": 61
+    },
+    {
+      "seed": 1206,
+      "count": 210,
+      "upper_bound": 52.05976676899075,
+      "zero_profit_cases": 69
+    },
+    {
+      "seed": 8069,
+      "count": 210,
+      "upper_bound": 58.95829573904653,
+      "zero_profit_cases": 50
+    },
+    {
+      "seed": 44891,
+      "count": 210,
+      "upper_bound": 60.35114913537861,
+      "zero_profit_cases": 49
+    },
+    {
+      "seed": 93133,
+      "count": 210,
+      "upper_bound": 55.43265792274793,
+      "zero_profit_cases": 56
+    }
+  ]
+}

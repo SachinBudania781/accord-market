@@ -36,9 +36,13 @@ class Basket:
         self.cost = sum(p.cost * q for p, q in lines)
         self.floor = sum(math.ceil(p.floor) * q for p, q in lines)
         self.potential = self.top - self.cost
+        self.last_total = None
+        self.last_lines = []
 
     def quote(self, target):
         """A common fraction of available headroom keeps each price monotone."""
+        if target == self.last_total:
+            return [dict(line) for line in self.last_lines]
         room = self.top - self.floor
         fraction = max(0.0, min(1.0, (target - self.floor) / room)) if room else 0.0
         result = []
@@ -180,7 +184,7 @@ class Seller:
         cap = self.previous if self.previous is not None else basket.top
         scenarios, confidence, rounded = forecast(self.observations, self.rejections, self.round, self.horizon, basket.floor / basket.top)
         opening = self.observations[0].center if self.observations else None
-        decision = choose(basket, scenarios, self.round, self.horizon, cap, bid_value, confidence, opening, rounded)
+        decision = choose(basket, scenarios, self.round, self.horizon, cap, bid_value, confidence, opening, rounded, self.observations)
         facts = {"certificate": status, "bid_value": bid_value, "model_weight": confidence,
                  "bid_share": self.observations[-1].center if self.observations and self.observations[-1].turn == self.round - 1 else None,
                  "price_interval": [self.observations[-1].lower, self.observations[-1].upper] if self.observations else None,
@@ -191,6 +195,8 @@ class Seller:
         if self._certificate(quote)[0] != "verified" or total(quote) > cap:
             return self._finish("walk_away", "quote_failed_verification", **facts)
         self.previous = total(quote)
+        basket.last_total = self.previous
+        basket.last_lines = [dict(line) for line in quote]
         self.audit.append({"round": self.round, "action": "offer", "reason": decision.reason,
                            "total": self.previous, **facts})
         return {"type": "offer", "items": quote, "text": VOICE["offer"]}

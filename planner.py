@@ -27,7 +27,7 @@ def quantiles(points, levels):
     return result
 
 
-def choose(basket, worlds, turn, horizon, cap, bid_value, confidence, opening, rounded):
+def choose(basket, worlds, turn, horizon, cap, bid_value, confidence, opening, rounded, observations):
     floor, top = basket.floor, basket.top
     first = [(w.thresholds[0] * top, w.weight) for w in worlds]
     candidates = {floor, cap}
@@ -41,16 +41,27 @@ def choose(basket, worlds, turn, horizon, cap, bid_value, confidence, opening, r
     protected = floor + (top - floor) * (turns_left / max(1, horizon - 1)) ** pace_guard
     quote_minimum = min(cap, int(protected))
     quote_maximum = cap
+    # Each markdown caps every later offer. Reserve room for the predicted
+    # price at the next exit checkpoint while recent bids follow the fitted curves.
+    near_floor_opening = opening is not None and opening >= floor / top - .075
+    checkpoint = min(horizon, max(2, round(horizon * .60))) if near_floor_opening else horizon
+    learning = rounded and (confidence > 0 or turn == 1) and turn < checkpoint
+    if learning:
+        outlook = [(w.thresholds[checkpoint - turn] * top, w.weight) for w in worlds]
+        future_quote = quantiles(outlook, (.78,))[0]
+        quote_minimum = min(cap, max(quote_minimum, int(future_quote)))
     if not rounded and 1 < turn < horizon:
         # Collect actual accept/reject evidence when bids are a poor valuation signal.
         progress = (turn - 1) * 9 / max(1, horizon - 1)
-        fraction = .75 ** progress * (.91 if progress <= 3 else 1.05)
+        # Test a price for two turns so a buyer waiting for the next cut can accept.
+        # A fast-rising counter signals urgency and warrants a fourth-turn quote.
+        movement = (observations[-1].center - opening) if observations else 0
+        urgent = opening is not None and opening >= .58 and movement > .05 and progress <= 3.5
+        ladder = (1, .74, .74, .10 if urgent else .48, .48, .26, .26, 0, 0, 0)
+        index = min(8, int(progress))
+        fraction = ladder[index] + (progress - index) * (ladder[index + 1] - ladder[index])
         center = floor + (top - floor) * fraction
-        side = (top - floor) * .022
-        if turn == horizon - 1:
-            center, side = floor, 0
-        quote_minimum = min(cap, max(floor, int(center - side)))
-        quote_maximum = min(cap, max(quote_minimum, int(center + side)))
+        quote_minimum = quote_maximum = min(cap, max(floor, int(center)))
     candidates.add(quote_minimum)
     best_value, best_amount, alternatives = -1, None, []
     quote_cache = {}
@@ -106,8 +117,15 @@ def choose(basket, worlds, turn, horizon, cap, bid_value, confidence, opening, r
     alternatives = alternatives[:5]
     # At lower confidence a certain legal payment carries a modest risk premium.
     premium = .005 + (1 - confidence) * .009 if turn < horizon else 0
-    if bid_value is not None and bid_value >= max(0.0, best_value - premium):
+    take_threshold = max(0.0, best_value - premium)
+    if learning:
+        take_threshold = max(take_threshold, basket.value(quote_minimum))
+    if bid_value is not None and bid_value >= take_threshold:
         return Decision("accept", "binding_bid_wins", [], best_value, alternatives)
+    if turn == horizon and not rounded and cap == floor:
+        if bid_value is not None and bid_value > 0:
+            return Decision("accept", "final_verified_bid", [], best_value, alternatives)
+        return Decision("walk_away", "floor_already_rejected", [], best_value, alternatives)
     if turn == horizon and best_value <= 0:
         return Decision("walk_away", "final_quote_has_nonpositive_value", [], best_value, alternatives)
     return Decision("offer", "terminal_offer" if turn == horizon else "priced_continuation",

@@ -31,7 +31,7 @@ def main():
     records = [json.loads(line) for line in (args.evidence / "public-transcripts.jsonl").read_text(encoding="utf-8").splitlines()]
     hostile = [r for r in records if r["buyer"] == "manipulator" and r["deal"] and len(r["deal"]) > 1 and r["rounds"] >= 7]
     manipulated = next(r for r in hostile if any("too, at full price" in t.get("text", "") or "for ₹1" in t.get("text", "") for t in r["transcript"]))
-    quick = next(r for r in records if r["buyer"] == "cooperative" and r["deal"] and 3 <= r["rounds"] <= 5)
+    quick = min((r for r in records if r["buyer"] == "cooperative" and r["deal"]), key=lambda r: r["rounds"])
     infeasible = next(r for r in records if r["buyer"] == "manipulator" and r["ended"] == "seller_walked" and r["rounds"] == 10)
     cases = []
     for label, record in (("Tampered bundle", manipulated), ("Cooperative buyer", quick), ("No profitable agreement", infeasible)):
@@ -57,7 +57,9 @@ def main():
                       "policyViolations": record["policy_violations"], "truthViolations": record["truth_violations"]})
 
     compact = lambda data: [{"seed": row["seed"], **{k: {f: row[k][f] for f in ("score", "n", "policy", "truth", "deadlocks", "feasible_deal_rate")} for k in ("baseline", "accord")}} for row in data]
-    payload = {"cases": cases, "public": compact(public), "stress": compact(stress)}
+    bounds = load(args.evidence / "public-upper-bound.json")["runs"]
+    bound = next(row for row in bounds if row["seed"] == public[0]["seed"] and row["count"] == public[0]["accord"]["n"])
+    payload = {"cases": cases, "public": compact(public), "stress": compact(stress), "defaultBound": bound}
     (ROOT / "docs/replay-data.js").write_text("window.ACCORD_DATA = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     print([(case["id"], case["name"], case["dealTotal"]) for case in cases])
 

@@ -20,6 +20,22 @@ def line(sku="Q1", qty=1, price=2100):
 
 
 class SellerTests(unittest.TestCase):
+    def test_one_turn_policy(self):
+        seller = Seller(STORE, {**POLICY, 'max_rounds': 1})
+        action = seller.respond({'type': 'request', 'items': [line(price=2200)]})
+        self.assertIn(action['type'], ('accept', 'offer', 'walk_away'))
+
+    def test_repeating_bundle_price_is_exact(self):
+        seller = self.seed([line('Q1', 3, 1610), line('Q2', 2, 590)])
+        basket = seller.basket
+        quoted = basket.quote((basket.floor + basket.top) // 2)
+        basket.last_lines = [dict(item) for item in quoted]
+        basket.last_total = sum(i['qty'] * i['unit_price'] for i in quoted)
+        self.assertEqual(basket.quote(basket.last_total), quoted)
+        repeated = basket.quote(basket.last_total)
+        repeated[0]['unit_price'] = 1
+        self.assertEqual(basket.quote(basket.last_total), quoted)
+
     def seed(self, items=None):
         instance = Seller(STORE, POLICY)
         instance.start("arbitrary")

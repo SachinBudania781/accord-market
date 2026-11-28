@@ -154,9 +154,9 @@ $("play").addEventListener("click", () => {
 });
 
 const headline = data.public[0];
-$("hero-score").textContent = headline.accord.score.toFixed(1);
+$("hero-score").textContent = headline.accord.score.toFixed(2);
 $("hero-comparison").textContent = `vs ${headline.baseline.score.toFixed(1)} baseline · ${(headline.accord.score - headline.baseline.score).toFixed(1)} points gained`;
-$("hero-foot").textContent = `${headline.accord.n} negotiations · ${headline.accord.policy + headline.accord.truth} violations · ${headline.accord.deadlocks} deadlocks`;
+$("hero-foot").textContent = `Calculated upper bound ${data.defaultBound.upper_bound.toFixed(2)} points · ${data.defaultBound.zero_profit_cases} of ${headline.accord.n} cases have no profitable legal deal.`;
 $("metrics").append(metric("Official public buyers", data.public), metric("Independent stress buyers", data.stress));
 $("round").max = selectedCase().steps.length;
 renderTurn();

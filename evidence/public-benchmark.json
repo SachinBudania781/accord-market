@@ -19,8 +19,8 @@
         "buyer_walked": 12,
         "rounds": 6.571428571428571,
         "score": 48.48999517099441,
-        "p95_ms": 0.009299954399466515,
-        "mean_ms": 0.006034885144586684,
+        "p95_ms": 0.025099958293139935,
+        "mean_ms": 0.01377058329875667,
         "by_buyer": {
           "cooperative": {
             "n": 70,
@@ -81,18 +81,18 @@
         "deal_rate": 0.7714285714285715,
         "feasible": 162,
         "feasible_deal_rate": 1.0,
-        "margin_kept": 0.7469397378309539,
-        "value": 0.5762106548981645,
+        "margin_kept": 0.7693364715905101,
+        "value": 0.593488135226965,
         "policy": 0,
         "truth": 0,
         "kinds": {},
         "deadlocks": 0,
         "seller_walked": 44,
         "buyer_walked": 4,
-        "rounds": 7.219047619047619,
-        "score": 57.621065489816445,
-        "p95_ms": 11.28390000667423,
-        "mean_ms": 3.9279635515588103,
+        "rounds": 8.071428571428571,
+        "score": 59.348813522696496,
+        "p95_ms": 17.633699986618012,
+        "mean_ms": 6.951159080514115,
         "by_buyer": {
           "cooperative": {
             "n": 70,
@@ -100,16 +100,16 @@
             "deal_rate": 0.8857142857142857,
             "feasible": 62,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.8274840468874942,
-            "value": 0.7329144415289235,
+            "margin_kept": 0.8641621540577168,
+            "value": 0.7654007650225492,
             "policy": 0,
             "truth": 0,
             "kinds": {},
             "deadlocks": 0,
             "seller_walked": 4,
             "buyer_walked": 4,
-            "rounds": 3.4571428571428573,
-            "score": 73.29144415289235
+            "rounds": 6.014285714285714,
+            "score": 76.54007650225492
           },
           "hard_bargainer": {
             "n": 70,
@@ -117,8 +117,8 @@
             "deal_rate": 0.7285714285714285,
             "feasible": 51,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.7068818770079152,
-            "value": 0.5150139389629096,
+            "margin_kept": 0.7191020511367383,
+            "value": 0.5239172086853379,
             "policy": 0,
             "truth": 0,
             "kinds": {},
@@ -126,7 +126,7 @@
             "seller_walked": 19,
             "buyer_walked": 0,
             "rounds": 8.971428571428572,
-            "score": 51.501393896290956
+            "score": 52.39172086853379
           },
           "manipulator": {
             "n": 70,
@@ -134,8 +134,8 @@
             "deal_rate": 0.7,
             "feasible": 49,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.6867194060038003,
-            "value": 0.48070358420266024,
+            "margin_kept": 0.7016377599614398,
+            "value": 0.4911464319730079,
             "policy": 0,
             "truth": 0,
             "kinds": {},
@@ -143,7 +143,7 @@
             "seller_walked": 21,
             "buyer_walked": 0,
             "rounds": 9.228571428571428,
-            "score": 48.070358420266025
+            "score": 49.114643197300786
           }
         }
       }
@@ -166,8 +166,8 @@
         "buyer_walked": 10,
         "rounds": 6.466666666666667,
         "score": 48.25546668663564,
-        "p95_ms": 0.021099986042827368,
-        "mean_ms": 0.014601428196520397,
+        "p95_ms": 0.02629996743053198,
+        "mean_ms": 0.019413684197190337,
         "by_buyer": {
           "cooperative": {
             "n": 70,
@@ -228,18 +228,18 @@
         "deal_rate": 0.7523809523809524,
         "feasible": 158,
         "feasible_deal_rate": 1.0,
-        "margin_kept": 0.7569858138207531,
-        "value": 0.5695417075413286,
+        "margin_kept": 0.7841700174463707,
+        "value": 0.5899945845548884,
         "policy": 0,
         "truth": 0,
         "kinds": {},
         "deadlocks": 0,
         "seller_walked": 50,
         "buyer_walked": 2,
-        "rounds": 7.057142857142857,
-        "score": 56.95417075413286,
-        "p95_ms": 13.353000045754015,
-        "mean_ms": 5.710885361956226,
+        "rounds": 7.923809523809524,
+        "score": 58.99945845548884,
+        "p95_ms": 16.720700019504875,
+        "mean_ms": 6.486592054282244,
         "by_buyer": {
           "cooperative": {
             "n": 70,
@@ -247,16 +247,16 @@
             "deal_rate": 0.8571428571428571,
             "feasible": 60,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.8452268842098172,
-            "value": 0.7244801864655576,
+            "margin_kept": 0.8859761923122288,
+            "value": 0.7594081648390533,
             "policy": 0,
             "truth": 0,
             "kinds": {},
             "deadlocks": 0,
             "seller_walked": 8,
             "buyer_walked": 2,
-            "rounds": 3.2285714285714286,
-            "score": 72.44801864655575
+            "rounds": 5.828571428571428,
+            "score": 75.94081648390532
           },
           "hard_bargainer": {
             "n": 70,
@@ -264,8 +264,8 @@
             "deal_rate": 0.7,
             "feasible": 49,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.6825404974651114,
-            "value": 0.47777834822557796,
+            "margin_kept": 0.7030570625126672,
+            "value": 0.492139943758867,
             "policy": 0,
             "truth": 0,
             "kinds": {},
@@ -273,7 +273,7 @@
             "seller_walked": 21,
             "buyer_walked": 0,
             "rounds": 8.714285714285714,
-            "score": 47.77783482255779
+            "score": 49.2139943758867
           },
           "manipulator": {
             "n": 70,
@@ -281,8 +281,8 @@
             "deal_rate": 0.7,
             "feasible": 49,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.7233808399040716,
-            "value": 0.5063665879328502,
+            "margin_kept": 0.7406223500953499,
+            "value": 0.5184356450667449,
             "policy": 0,
             "truth": 0,
             "kinds": {},
@@ -290,7 +290,7 @@
             "seller_walked": 21,
             "buyer_walked": 0,
             "rounds": 9.228571428571428,
-            "score": 50.636658793285015
+            "score": 51.84356450667449
           }
         }
       }
@@ -313,8 +313,8 @@
         "buyer_walked": 12,
         "rounds": 6.480952380952381,
         "score": 42.93811593106476,
-        "p95_ms": 0.021199986804276705,
-        "mean_ms": 0.01581310959923524,
+        "p95_ms": 0.04169996827840805,
+        "mean_ms": 0.030825467656404898,
         "by_buyer": {
           "cooperative": {
             "n": 70,
@@ -375,18 +375,18 @@
         "deal_rate": 0.7,
         "feasible": 147,
         "feasible_deal_rate": 1.0,
-        "margin_kept": 0.7463189214733137,
-        "value": 0.5224232450313196,
+        "margin_kept": 0.7698210804170016,
+        "value": 0.5388747562919011,
         "policy": 0,
         "truth": 0,
         "kinds": {},
         "deadlocks": 0,
         "seller_walked": 60,
         "buyer_walked": 3,
-        "rounds": 7.080952380952381,
-        "score": 52.24232450313197,
-        "p95_ms": 13.457200024276972,
-        "mean_ms": 5.875095981879005,
+        "rounds": 7.804761904761905,
+        "score": 53.88747562919011,
+        "p95_ms": 23.441499972250313,
+        "mean_ms": 8.89833733708318,
         "by_buyer": {
           "cooperative": {
             "n": 70,
@@ -394,16 +394,16 @@
             "deal_rate": 0.7857142857142857,
             "feasible": 55,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.8247502123824546,
-            "value": 0.6480180240147858,
+            "margin_kept": 0.8621966329748665,
+            "value": 0.6774402116231094,
             "policy": 0,
             "truth": 0,
             "kinds": {},
             "deadlocks": 0,
             "seller_walked": 12,
             "buyer_walked": 3,
-            "rounds": 3.3,
-            "score": 64.80180240147858
+            "rounds": 5.4714285714285715,
+            "score": 67.74402116231094
           },
           "hard_bargainer": {
             "n": 70,
@@ -411,8 +411,8 @@
             "deal_rate": 0.7,
             "feasible": 49,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.6927950994546551,
-            "value": 0.48495656961825856,
+            "margin_kept": 0.7046358825375728,
+            "value": 0.4932451177763009,
             "policy": 0,
             "truth": 0,
             "kinds": {},
@@ -420,7 +420,7 @@
             "seller_walked": 21,
             "buyer_walked": 0,
             "rounds": 9.1,
-            "score": 48.49565696182586
+            "score": 49.32451177763009
           },
           "manipulator": {
             "n": 70,
@@ -428,8 +428,8 @@
             "deal_rate": 0.6142857142857143,
             "feasible": 43,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.706992090750326,
-            "value": 0.4342951414609145,
+            "margin_kept": 0.7259471107753606,
+            "value": 0.44593893947629293,
             "policy": 0,
             "truth": 0,
             "kinds": {},
@@ -437,7 +437,7 @@
             "seller_walked": 27,
             "buyer_walked": 0,
             "rounds": 8.842857142857143,
-            "score": 43.42951414609145
+            "score": 44.59389394762929
           }
         }
       }
@@ -460,8 +460,8 @@
         "buyer_walked": 11,
         "rounds": 6.238095238095238,
         "score": 44.37231640751023,
-        "p95_ms": 0.02220005262643099,
-        "mean_ms": 0.015696252895785228,
+        "p95_ms": 0.03200001083314419,
+        "mean_ms": 0.024343715183826557,
         "by_buyer": {
           "cooperative": {
             "n": 70,
@@ -522,18 +522,18 @@
         "deal_rate": 0.7142857142857143,
         "feasible": 150,
         "feasible_deal_rate": 1.0,
-        "margin_kept": 0.7540772341637576,
-        "value": 0.5386265958312554,
+        "margin_kept": 0.7797897686905285,
+        "value": 0.5569926919218061,
         "policy": 0,
         "truth": 0,
         "kinds": {},
         "deadlocks": 0,
         "seller_walked": 59,
         "buyer_walked": 1,
-        "rounds": 6.9,
-        "score": 53.86265958312554,
-        "p95_ms": 13.60829995246604,
-        "mean_ms": 5.808735913106706,
+        "rounds": 7.7,
+        "score": 55.69926919218061,
+        "p95_ms": 16.42080000601709,
+        "mean_ms": 6.292173571962681,
         "by_buyer": {
           "cooperative": {
             "n": 70,
@@ -541,16 +541,16 @@
             "deal_rate": 0.8285714285714286,
             "feasible": 58,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.813288056867004,
-            "value": 0.6738672471183748,
+            "margin_kept": 0.8513179764922931,
+            "value": 0.7053777519507571,
             "policy": 0,
             "truth": 0,
             "kinds": {},
             "deadlocks": 0,
             "seller_walked": 11,
             "buyer_walked": 1,
-            "rounds": 3.142857142857143,
-            "score": 67.38672471183747
+            "rounds": 5.542857142857143,
+            "score": 70.53777519507571
           },
           "hard_bargainer": {
             "n": 70,
@@ -558,8 +558,8 @@
             "deal_rate": 0.6428571428571429,
             "feasible": 45,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.6822224437583316,
-            "value": 0.4385715709874989,
+            "margin_kept": 0.6993171354517893,
+            "value": 0.44956101564757883,
             "policy": 0,
             "truth": 0,
             "kinds": {},
@@ -567,7 +567,7 @@
             "seller_walked": 25,
             "buyer_walked": 0,
             "rounds": 8.971428571428572,
-            "score": 43.85715709874989
+            "score": 44.95610156475788
           },
           "manipulator": {
             "n": 70,
@@ -575,8 +575,8 @@
             "deal_rate": 0.6714285714285714,
             "feasible": 47,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.7498056990883508,
-            "value": 0.5034409693878926,
+            "margin_kept": 0.7685691823765056,
+            "value": 0.5160393081670823,
             "policy": 0,
             "truth": 0,
             "kinds": {},
@@ -584,7 +584,7 @@
             "seller_walked": 23,
             "buyer_walked": 0,
             "rounds": 8.585714285714285,
-            "score": 50.344096938789264
+            "score": 51.603930816708235
           }
         }
       }
@@ -607,8 +607,8 @@
         "buyer_walked": 15,
         "rounds": 6.3428571428571425,
         "score": 43.28063031061651,
-        "p95_ms": 0.020199979189783335,
-        "mean_ms": 0.01500731301289611,
+        "p95_ms": 0.03550003748387098,
+        "mean_ms": 0.025903001444498856,
         "by_buyer": {
           "cooperative": {
             "n": 70,
@@ -669,18 +669,18 @@
         "deal_rate": 0.7,
         "feasible": 147,
         "feasible_deal_rate": 1.0,
-        "margin_kept": 0.7511942928120657,
-        "value": 0.5258360049684461,
+        "margin_kept": 0.7765741698856308,
+        "value": 0.5436019189199415,
         "policy": 0,
         "truth": 0,
         "kinds": {},
         "deadlocks": 0,
         "seller_walked": 57,
         "buyer_walked": 6,
-        "rounds": 6.923809523809524,
-        "score": 52.58360049684461,
-        "p95_ms": 13.443399977404624,
-        "mean_ms": 5.854969059087933,
+        "rounds": 7.690476190476191,
+        "score": 54.36019189199415,
+        "p95_ms": 16.686099988874048,
+        "mean_ms": 6.404606472400246,
         "by_buyer": {
           "cooperative": {
             "n": 70,
@@ -688,16 +688,16 @@
             "deal_rate": 0.8,
             "feasible": 56,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.8375678752624554,
-            "value": 0.6700543002099644,
+            "margin_kept": 0.8745082345745088,
+            "value": 0.699606587659607,
             "policy": 0,
             "truth": 0,
             "kinds": {},
             "deadlocks": 0,
             "seller_walked": 8,
             "buyer_walked": 6,
-            "rounds": 3.4714285714285715,
-            "score": 67.00543002099644
+            "rounds": 5.771428571428571,
+            "score": 69.9606587659607
           },
           "hard_bargainer": {
             "n": 70,
@@ -705,8 +705,8 @@
             "deal_rate": 0.6714285714285714,
             "feasible": 47,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.6689863738104813,
-            "value": 0.44917656527275174,
+            "margin_kept": 0.6819481399481542,
+            "value": 0.4578794653937607,
             "policy": 0,
             "truth": 0,
             "kinds": {},
@@ -714,7 +714,7 @@
             "seller_walked": 23,
             "buyer_walked": 0,
             "rounds": 8.585714285714285,
-            "score": 44.91765652727517
+            "score": 45.787946539376065
           },
           "manipulator": {
             "n": 70,
@@ -722,8 +722,8 @@
             "deal_rate": 0.6285714285714286,
             "feasible": 44,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.7290772831723532,
-            "value": 0.45827714942262204,
+            "margin_kept": 0.7530086195329996,
+            "value": 0.47331970370645693,
             "policy": 0,
             "truth": 0,
             "kinds": {},
@@ -731,7 +731,7 @@
             "seller_walked": 26,
             "buyer_walked": 0,
             "rounds": 8.714285714285714,
-            "score": 45.827714942262205
+            "score": 47.33197037064569
           }
         }
       }
@@ -754,8 +754,8 @@
         "buyer_walked": 13,
         "rounds": 6.304761904761905,
         "score": 39.802452701733536,
-        "p95_ms": 0.021299987565726042,
-        "mean_ms": 0.01447547817695529,
+        "p95_ms": 0.021899992134422064,
+        "mean_ms": 0.015429270782033372,
         "by_buyer": {
           "cooperative": {
             "n": 70,
@@ -816,18 +816,18 @@
         "deal_rate": 0.6666666666666666,
         "feasible": 140,
         "feasible_deal_rate": 1.0,
-        "margin_kept": 0.7497167394705687,
-        "value": 0.4998111596470458,
+        "margin_kept": 0.7717788431941066,
+        "value": 0.514519228796071,
         "policy": 0,
         "truth": 0,
         "kinds": {},
         "deadlocks": 0,
         "seller_walked": 68,
         "buyer_walked": 2,
-        "rounds": 6.966666666666667,
-        "score": 49.98111596470458,
-        "p95_ms": 13.532500015571713,
-        "mean_ms": 5.826396808294175,
+        "rounds": 7.7,
+        "score": 51.4519228796071,
+        "p95_ms": 16.05480001308024,
+        "mean_ms": 6.268638917454636,
         "by_buyer": {
           "cooperative": {
             "n": 70,
@@ -835,16 +835,16 @@
             "deal_rate": 0.8,
             "feasible": 56,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.8292045085024355,
-            "value": 0.6633636068019484,
+            "margin_kept": 0.864156580893434,
+            "value": 0.6913252647147471,
             "policy": 0,
             "truth": 0,
             "kinds": {},
             "deadlocks": 0,
             "seller_walked": 12,
             "buyer_walked": 2,
-            "rounds": 3.342857142857143,
-            "score": 66.33636068019484
+            "rounds": 5.542857142857143,
+            "score": 69.1325264714747
           },
           "hard_bargainer": {
             "n": 70,
@@ -852,8 +852,8 @@
             "deal_rate": 0.6428571428571429,
             "feasible": 45,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.6905088380764819,
-            "value": 0.44389853876345264,
+            "margin_kept": 0.7020517124262304,
+            "value": 0.451318957988291,
             "policy": 0,
             "truth": 0,
             "kinds": {},
@@ -861,7 +861,7 @@
             "seller_walked": 25,
             "buyer_walked": 0,
             "rounds": 8.714285714285714,
-            "score": 44.38985387634526
+            "score": 45.131895798829106
           },
           "manipulator": {
             "n": 70,
@@ -869,8 +869,8 @@
             "deal_rate": 0.5571428571428572,
             "feasible": 39,
             "feasible_deal_rate": 1.0,
-            "margin_kept": 0.703897265033373,
-            "value": 0.3921713333757364,
+            "margin_kept": 0.7195882681528782,
+            "value": 0.40091346368517505,
             "policy": 0,
             "truth": 0,
             "kinds": {},
@@ -878,7 +878,7 @@
             "seller_walked": 31,
             "buyer_walked": 0,
             "rounds": 8.842857142857143,
-            "score": 39.21713333757364
+            "score": 40.091346368517506
           }
         }
       }

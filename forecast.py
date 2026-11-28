@@ -47,8 +47,9 @@ def trajectory_fits(observations, rejections, turn, horizon, floor):
     if len(observations) < 2 or observations[0].turn or not all(o.coherent for o in observations):
         return []
     opening = observations[0]
-    lo = max(0.0, opening.lower - .0003)
-    hi = min(1.0, opening.upper + .0003)
+    slack = .00001 if all(o.quantum == 10 for o in observations) else .0003
+    lo = max(0.0, opening.lower - slack)
+    hi = min(1.0, opening.upper + slack)
     if lo >= hi:
         return []
     base = [(lo, lo), (hi, hi), (hi, 1.0), (lo, 1.0)]
@@ -64,8 +65,8 @@ def trajectory_fits(observations, rejections, turn, horizon, floor):
             vertices = base
             for observed in observations[1:]:
                 step = progress(observed.turn)
-                vertices = clip(vertices, 1 - step, step, observed.upper + .0003)
-                vertices = clip(vertices, step - 1, -step, -observed.lower + .0003)
+                vertices = clip(vertices, 1 - step, step, observed.upper + slack)
+                vertices = clip(vertices, step - 1, -step, -observed.lower + slack)
                 if not vertices:
                     break
             for rejected_turn, rejected in rejections[-3:]:

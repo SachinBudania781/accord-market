@@ -17,12 +17,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--kit", type=Path, required=True, help="extracted organizer kit directory")
     parser.add_argument("--output", type=Path, default=ROOT / "evidence")
+    parser.add_argument("--seller-directory", type=Path, default=ROOT, help="seller source directory for comparing releases")
     parser.add_argument("--mode", choices=("public", "stress"), default="public")
     parser.add_argument("--seeds", type=int, nargs="+", default=[0])
     parser.add_argument("--count", type=int, default=210)
     parser.add_argument("--prior", type=Path, help="optional local prior seller, loaded by module path")
     options = parser.parse_args()
-    sys.path[:0] = [str(ROOT), str(options.kit.resolve())]
+    sys.path[:0] = [str(options.seller_directory.resolve()), str(options.kit.resolve())]
     import buyers
     import evaluate
     import example_seller
