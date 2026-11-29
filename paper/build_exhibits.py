@@ -130,7 +130,7 @@ def trace(ax, case, title):
 
 
 fig, axes = plt.subplots(1, 2, figsize=(7.0, 1.62))
-trace(axes[0], cases["Hard bargainer"], "(a) Hard bargainer: final quote one rupee under its limit")
+trace(axes[0], cases["Hard bargainer"], "(a) Hard bargainer: final quote within one rupee of its limit")
 trace(axes[1], cases["Repeated best bid"], "(b) Repeated best bid: accepted while it is live")
 axes[0].set_ylabel("Basket total (rupees)")
 handles = [plt.Line2D([], [], color=INK, lw=1.6, marker="s", ms=3.4, label="Seller quote"),
