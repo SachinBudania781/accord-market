@@ -3,3 +3,8 @@ __pycache__/
 .venv/
 .env*
 starter-kit/
+paper/*.aux
+paper/*.log
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.out

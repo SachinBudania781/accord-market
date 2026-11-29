@@ -16,7 +16,7 @@ def save(path, data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--kit", type=Path, required=True, help="extracted organizer kit directory")
-    parser.add_argument("--output", type=Path, default=ROOT / "evidence")
+    parser.add_argument("--output", type=Path, default=ROOT / "outputs")
     parser.add_argument("--seller-directory", type=Path, default=ROOT, help="seller source directory for comparing releases")
     parser.add_argument("--mode", choices=("public", "stress", "transfer", "unseen"), default="public")
     parser.add_argument("--audit-bound", action="store_true", help="Check every recorded seller score against the offline oracle")

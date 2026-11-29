@@ -1,102 +1,112 @@
-\documentclass[unnumsec,webpdf,traditional,mediumone]{oup-authoring-template}
+\documentclass[unnumsec,webpdf,traditional,large]{oup-authoring-template}
+\usepackage{graphicx}
 \makeatletter
 \let\ps@opening\ps@empty
 \makeatother
 \pagestyle{empty}
+\raggedbottom
+\setcounter{dbltopnumber}{2}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\dblfloatpagefraction}{0.95}
 \input{results}
 \begin{document}
-\title[Bidglass]{Bidglass for automated retail negotiation}
-\author{}
-\abstract{An automated seller must decide whether a buyer's current offer is worth taking when the buyer's budget and deadline are private. Bidglass checks whether each bid meets store policy, estimates what could happen if it counters, and considers a smaller basket when the full request is out of reach. It achieved 59.40 score points against a 59.98 perfect-information ceiling on the 210-case official public benchmark. Across 3,120 held-out scripted negotiations covering fourteen buyer types, it scored 60.17 against a ceiling of 61.84, with zero policy violations, truthfulness violations or deadlocks. The largest gaps occurred when buyers countered below their budgets or could leave at unpredictable times.}
+\title[Bidglass]{Bidglass: a seller agent that bargains with AI buyers within store policy}
+\author[1]{Sachin Budania}
+\author[1]{Karthik Patni}
+\address[1]{\orgname{Indian Institute of Technology Bombay}, \orgaddress{\country{India}}}
+\abstract{AI shopping agents are starting to bargain with stores, and a store's seller must answer each offer without knowing the buyer's budget or deadline. Bidglass decides from the structured bids alone, checks every quote and acceptance against store policy, and walks away when no legal deal exists. On the organizer's 210-case default run it scored \DefaultScore{} points, against \BaselineScore{} for the kit's example seller and a perfect-information ceiling of \DefaultCeiling{}. Across \HoldoutCases{} held-out negotiations with fourteen buyer types it scored \HoldoutScore{} of \HoldoutCeiling{}, with zero policy violations, truthfulness violations or deadlocks. It runs on the Python standard library at about US\$2.30 per million negotiations.}
 \maketitle
 \thispagestyle{empty}
-\raggedbottom
-\enlargethispage{27pt}
-\setlength{\intextsep}{9pt}
 
-\section{How Bidglass negotiates}
+\section{Problem}
 
-A buyer requests products and quantities, then can make a priced offer. Bidglass knows the catalogue, stock, costs, list prices and store rules. The buyer's budget and deadline stay private. On each turn the seller can accept the current bid, make a counteroffer or end the session.
+In AgentX Challenge 2 a buyer agent requests a basket and the two sides exchange offers for up to ten rounds. The buyer knows its private limit and how long it will stay; the seller knows only the catalogue and the store policy, which sets a floor for each product from its category margin and maximum discount. A deal scores the seller's profit as a share of the profit at list price. Selling below the floor, overselling, untrue claims and deadlocks are penalised, so every round the seller must judge whether the profit on the table beats what it might still win.
 
-\begin{enumerate}
-\item \textbf{Check whether the bid can bind.} Every line must match the original request and available stock. Each unit price has to satisfy both the minimum margin and the maximum discount. An acceptance uses the exact items, quantities and prices in the current structured offer.
-\item \textbf{Weigh taking the bid against countering.} Bidglass uses the size and timing of bid changes, along with rejected quotes, to estimate what the buyer might accept next. It compares the profit available now with plausible counteroffers, accounting for the chance that the buyer leaves before a later offer.
-\item \textbf{Choose legal terms.} A legal bid that jumps and then repeats can justify accepting while it is still live. If the full basket is unlikely to sell, Bidglass can offer fewer items at a permitted price. Every counteroffer must pass the same policy checks and stay within the last quoted total.
-\end{enumerate}
-
-\section{How profit becomes a score}
-
-The score measures realized profit as a share of the profit available from selling the original requested basket at list price, with quantities capped by stock. If that basket could earn 1,000 rupees at list price and the agreed deal earns 650 rupees, the case earns 65 points before penalties. A case without a sale contributes zero before penalties.
-
-The ceiling is calculated separately for each case. An offline evaluator knows the buyer's private limit, checks which quantities and prices comply with store policy, and chooses the most profitable eligible basket under the buyer's rounding rules. It assumes perfect timing. Bidglass sees only the negotiation as it happens.
-
-\newpage
-\enlargethispage{42pt}
-\section{Benchmark results}
-
-The official public benchmark contains 210 negotiations. The held-out evaluation contains 3,120 negotiations on three additional seeds, spread across four suites and fourteen scripted buyer types. Bidglass used the same decision policy across these evaluations. Table~\ref{tab:scores} gives the score and ceiling on each set.
-
-\begin{table}[H]
+\begin{figure*}[!t]
 \centering
-\begin{minipage}{\linewidth}
-\renewcommand{\arraystretch}{1.3}
-\caption{Bidglass performance on the official public benchmark and held-out negotiations.\label{tab:scores}}
-\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrr@{}}
+\includegraphics[width=\textwidth]{negotiations}
+\caption{Two negotiations from the replay site, played through the organizer's harness. (a) The buyer opens far below the floor and Bidglass concedes in small steps; its final quote is within one rupee of the buyer's limit, which the seller never sees. (b) The buyer jumps to its full budget and repeats it, and Bidglass 3.1 accepts on round~3. Version 3.0 kept asking in this case and lost the sale.\label{fig:negotiations}}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{scores}
+\caption{(a) Default-run score by kit buyer, with the ceiling for each. (b) Points below the ceiling for each of the fourteen held-out buyer types.\label{fig:scores}}
+\end{figure*}
+
+\section{Innovation}
+
+\textbf{Text-blind pricing.} Bidglass never reads the buyer's words. Prices come only from the structured offer, so fake budgets, competitor quotes and injected ``SYSTEM'' orders cannot change a decision. When every buyer message was replaced with neutral text and its lines reversed, all \NeutralTurns{} seller decisions across \NeutralCases{} negotiations stayed identical.
+
+\textbf{Bids as evidence.} Each priced line is divided by its list price and the ranges are intersected across items, allowing for rounding. Concession curves, flat or stepped bids and signs of a short buying window turn these intervals into a set of possible private limits.
+
+\textbf{Profit-weighted timing.} A planner compares accepting the current legal bid with every counter on a finite price ladder, discounted by the chance that the buyer leaves first. A legal bid that jumps and then repeats is accepted while it is live, a smaller basket is offered when the full one is out of reach, and the seller walks away before the last round when no legal price is likely to be accepted.
+
+\section{Build summary}
+
+Bidglass is \CodeLines{} lines of Python in four modules (Table~\ref{tab:modules}) using only the standard library. Every outgoing quote and acceptance passes a policy check of product, stock, requested quantity, list price and floor before it can bind, and seller messages are fixed templates that state no prices, stock levels or deadlines. The repository adds 16 unit tests, eleven extra scripted buyer types, the ceiling calculator, an agent card and a web replay of real negotiations.
+
+\begin{table}[!b]
+\centering
+\caption{Seller modules.\label{tab:modules}}
+\begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}lr@{}}
 \toprule
-Benchmark or suite & Cases & Score & Ceiling & Gap\\
+Module & Role & Lines\\
+\midrule
+\texttt{seller.py} & Basket, policy check, audit log & \SellerLines\\
+\texttt{forecast.py} & Buyer limit forecast & \ForecastLines\\
+\texttt{planner.py} & Accept, counter or walk away & \PlannerLines\\
+\texttt{bid\_trend.py} & Step and short-window detection & \TrendLines\\
+\botrule
+\end{tabular*}
+\end{table}
+
+\section{Results}
+
+\begin{table}[!t]
+\centering
+\caption{Mean score and ceiling in points. No row had a policy or truthfulness violation; only the example seller deadlocked (\BaselineDeadlocks{} times).\label{tab:scores}}
+\begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+Evaluation & Cases & Score & Ceiling & Share\\
 \midrule
 \ScoreRows
 \botrule
 \end{tabular*}
-\begin{tablenotes}
-\item Scores, ceilings and gaps are means in points. Gaps are calculated before rounding. The pooled holdout gives equal weight to each negotiation. The official 210 cases are reported separately.
-\end{tablenotes}
-\end{minipage}
 \end{table}
 
-\section{What the scores mean}
-
-On the official public benchmark, Bidglass earned about 99.0\% of the available score. Across the four held-out suites, it earned 97.3\%. The public buyer scenarios in the holdout use the public benchmark's buyer types with fresh seeds. The other suites introduce different bidding behaviors, including bids that move in steps and buyers who can leave at different rounds.
-
-The smallest suite-level gap is 0.65 points for the held-out public buyer scenarios. The randomized buying-window suite has the largest gap at 3.79 points. That suite includes buyers whose willingness to pay changes as their windows progress and buyers whose bids reveal little about the budgets they have available. In both cases, the seller must decide how much to ask while the buyer can still leave.
-
-\section{Where the total gap comes from}
-
-Of the 2,422 held-out cases with a positive ceiling, Bidglass closed 2,418. The four misses account for just 0.09 points of the 1.67-point overall gap. The remaining gap arose on completed deals, where the evaluator can identify a higher price or a more profitable basket with advance knowledge of the buyer's limit.
-
-\begin{table}[H]
+\begin{table}[!t]
 \centering
-\begin{minipage}{\linewidth}
-\renewcommand{\arraystretch}{1.3}
-\caption{Contribution to the held-out score gap by negotiation outcome.\label{tab:outcomes}}
-\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rr@{}}
+\caption{Running cost on one 2.1\,GHz core. Lambda uses AWS's US East x86 rates (US\$0.20 per million requests, US\$0.0000166667 per GB-second) at 1,769\,MB.\label{tab:cost}}
+\begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}r@{}}
 \toprule
-Outcome & Cases & Contribution (points)\\
+Measure & Value\\
 \midrule
-\OutcomeRows
+CPU time per negotiation & about 23\,ms\\
+Negotiations per core-hour & about 150,000\\
+Peak memory of the process & under 25\,MB\\
+Lambda cost per million negotiations & US\$2.30\\
 \botrule
 \end{tabular*}
-\begin{tablenotes}
-\item Each contribution is the sum of the case gaps in that row divided by all 3,120 held-out negotiations. The contributions add up to the overall gap in Table~\ref{tab:scores}.
-\end{tablenotes}
-\end{minipage}
 \end{table}
 
-\newpage
-\section{Where Bidglass gives up profit}
+Table~\ref{tab:scores} reports the organizer's default run, scored with the unchanged \texttt{evaluate.py}, and three held-out seeds. Each is compared with a ceiling: the score of a seller that knew every buyer's limit and had perfect timing. On the default run Bidglass reached \DefaultShare{} of the ceiling and closed all \DefaultDeals{} negotiations where a compliant deal existed. Its lead over the example seller is largest against the hard bargainer and the manipulator (Figure~\ref{fig:scores}a). On the held-out seeds most of the remaining gap comes from buyers that hide how much they can pay or when they will leave (Figure~\ref{fig:scores}b).
 
-Figure~\ref{fig:gaps} shows the score gap for each held-out buyer type. The highest three gaps occur with private-window, shaded and variable-window buyers.
+Version 3.1 came from these measurements. When private-window buyers bid their full budget at once, version 3.0 lost \BudgetRecovered{} held-out sales by asking for more; 3.1 recovered all of them (\BudgetOld{} to \BudgetNew{}, ceiling \BudgetCeiling{}). The ordinary held-out mean moved from \HoldoutOld{} to \HoldoutScore{}, because earlier concessions sometimes close below what a buyer would later pay.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=.98\linewidth]{buyer-gaps.pdf}
-\caption{Mean distance to the ceiling for each buyer type in the held-out evaluation. The axis starts at zero. Each bar is the mean of the per-negotiation ceiling minus the realized score. Longer bars indicate more profit left unearned.\label{fig:gaps}}
-\end{figure}
+\section{Impact}
 
-Private-window buyers can leave before the seller finds a price they will take. Shaded buyers can keep bidding below their spending limits, so a visible bid gives limited information about what they would pay. Variable-window buyers raise their bids at different rates and can leave on different turns. A lower quote can secure a sale and still leave profit available at a higher price.
+The brief notes that sellers facing AI buyers accept below-cost deals, get anchored by fake budgets and deadlock. Bidglass rules out all three by construction: no quote can bind below the floor, buyer text never moves the price, and it leaves when no legal deal exists. On the default run it kept \DefaultMargin{} of list-price profit on its deals, against \BaselineMargin{} and \BaselineDeadlocks{} deadlocks for the example seller. A store adds it by supplying its catalogue and policy file. Decision logs support audits, and identical offer histories always receive identical replies.
 
-Together, those three types account for 68.3\% of the total holdout gap across 930 of the 3,120 cases. For nine of the fourteen types, the average gap is less than one point. The chart compares each type with its own ceiling, since the maximum available profit varies with the baskets and budgets it faces.
+\section{Cost estimate}
 
-The evaluation used scripted buyers on a fixed catalogue. The hidden competition leaderboard and human shoppers remain outside the evaluated population. The implementation and case-level evidence are available in the \href{https://github.com/SachinBudania781/accord-market}{Bidglass repository}.
+Bidglass runs on CPU alone, with no GPU, model or network calls (Table~\ref{tab:cost}).
+
+
+\section{Limitations}
+
+All buyers tested here are scripted, and the hidden leaderboard's LLM buyers may bid differently. Ignoring buyer text also leaves honest verbal information unused.
 
 \end{document}

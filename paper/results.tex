@@ -1,15 +1,39 @@
+\newcommand{\DefaultScore}{59.40}
+\newcommand{\BaselineScore}{48.49}
+\newcommand{\DefaultCeiling}{59.98}
+\newcommand{\DefaultDeals}{162}
+\newcommand{\BaselineDeals}{159}
+\newcommand{\DefaultMargin}{77\%}
+\newcommand{\BaselineMargin}{67\%}
+\newcommand{\BaselineDeadlocks}{21}
+\newcommand{\DefaultShare}{99.0\%}
+\newcommand{\HoldoutCases}{3,120}
+\newcommand{\HoldoutScore}{60.17}
+\newcommand{\HoldoutCeiling}{61.84}
+\newcommand{\HoldoutShare}{97.3\%}
+\newcommand{\HoldoutOld}{60.25}
+\newcommand{\BudgetRecovered}{62}
+\newcommand{\BudgetOld}{51.70}
+\newcommand{\BudgetNew}{63.58}
+\newcommand{\BudgetCeiling}{63.65}
+\newcommand{\NeutralTurns}{19,635}
+\newcommand{\NeutralCases}{3,330}
+\newcommand{\CodeLines}{901}
+\newcommand{\MeanTurnMs}{2.4}
+\newcommand{\SellerLines}{324}
+\newcommand{\ForecastLines}{183}
+\newcommand{\PlannerLines}{152}
+\newcommand{\TrendLines}{242}
 \newcommand{\ScoreRows}{%
-Official public benchmark & 210 & 59.40 & 59.98 & 0.58 \\
+\multicolumn{5}{@{}l}{\textit{Organizer's default run}}\\
+Bidglass 3.1 & 210 & 59.40 & 59.98 & 99.0\% \\
+Kit example seller & 210 & 48.49 & 59.98 & 80.8\% \\
 \midrule
-Public buyer scenarios & 630 & 57.59 & 58.24 & 0.65 \\
-Independent stress buyers & 1,050 & 62.35 & 63.45 & 1.10 \\
-Additional buying styles & 720 & 60.99 & 62.24 & 1.26 \\
-Randomized buying windows & 720 & 58.45 & 62.24 & 3.79 \\
+\multicolumn{5}{@{}l}{\textit{Held-out seeds}}\\
+Public buyer scenarios & 630 & 57.59 & 58.24 & 98.9\% \\
+Independent stress buyers & 1,050 & 62.35 & 63.45 & 98.3\% \\
+Additional buying styles & 720 & 60.99 & 62.24 & 98.0\% \\
+Randomized buying windows & 720 & 58.45 & 62.24 & 93.9\% \\
 \midrule
-All held-out cases & 3,120 & 60.17 & 61.84 & 1.67 \\
-}
-\newcommand{\OutcomeRows}{%
-Sale completed & 2,418 & 1.58 \\
-No sale, positive ceiling & 4 & 0.09 \\
-No sale, zero ceiling & 698 & 0.00 \\
+All held-out & 3,120 & 60.17 & 61.84 & 97.3\% \\
 }

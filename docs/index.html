@@ -3,82 +3,137 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b5f">
-  <title>Bidglass · Negotiation replay</title>
-  <meta name="description" content="Replay an agent-to-agent sale and inspect the evidence behind each quote.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Bidglass: a seller agent for AI buyers</title>
+  <meta name="description" content="Watch Bidglass negotiate with buyer bots, round by round, and see why it accepted, countered or walked away.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <script defer src="replay-data.js"></script>
-  <script defer src="replay.js"></script>
+  <script defer src="site-data.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="shell header-content">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>Bidglass<span class="brand-period">.</span></a>
-      <nav aria-label="Project"><a href="#repairs">Results</a><a href="#replay">Replay</a><a href="https://github.com/SachinBudania781/accord-market">GitHub</a></nav>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="name" href="./">Bidglass</a>
+      <nav aria-label="Sections">
+        <a href="#replay">Replay</a>
+        <a href="#results">Results</a>
+        <a href="#method">How it works</a>
+        <a href="https://github.com/SachinBudania781/accord-market">Code</a>
+      </nav>
     </div>
   </header>
+
   <main>
-    <section class="hero">
-      <div class="shell hero-grid">
-        <div>
-          <div class="context">AgentX · Selling to Machines</div>
-          <h1>Every offer<br>has a reason.</h1>
-          <p>A seller agent that predicts what a buyer might pay, checks every deal against store policy, and records why it acted.</p>
-          <a class="primary" href="https://github.com/SachinBudania781/accord-market/releases/tag/v3.1.0">View Bidglass 3.1</a>
-        </div>
-        <aside class="hero-card" aria-label="Default public benchmark">
-          <div class="context">Bidglass 3.1 · Official public benchmark</div>
-          <div class="hero-number">59.40</div>
-          <div class="hero-comparison">59.98 points available</div>
-          <div class="hero-card-footer">210 negotiations</div>
+    <section class="intro wrap">
+      <h1>A store's selling agent that bargains with AI buyers and never breaks the store's rules.</h1>
+      <p class="lede">Bidglass is built for AgentX Challenge&nbsp;2, <em>Selling to Machines</em>. Each replay below is a real negotiation played through the organizer's harness. The dotted line is the buyer's private limit. The seller never sees it.</p>
+    </section>
+
+    <section id="replay" class="replay wrap" aria-label="Negotiation replay">
+      <div class="scenarios" role="tablist" aria-label="Choose a negotiation" id="scenarios"></div>
+
+      <div class="stage">
+        <figure class="chart-panel">
+          <figcaption>
+            <h2 id="case-title"></h2>
+            <p id="case-story"></p>
+          </figcaption>
+          <div class="chart" id="chart" role="img" aria-label="Seller quotes and buyer bids by round"></div>
+          <div class="key" aria-hidden="true">
+            <span class="k k-quote">Seller quote</span>
+            <span class="k k-bid">Buyer bid</span>
+            <span class="k k-limit">Buyer's private limit</span>
+            <span class="k k-floor">Below the policy floor</span>
+          </div>
+          <div class="controls">
+            <button type="button" id="back" class="btn icon" aria-label="Previous round">&#8249;</button>
+            <button type="button" id="play" class="btn play">Play</button>
+            <button type="button" id="next" class="btn icon" aria-label="Next round">&#8250;</button>
+            <input id="scrub" type="range" min="1" value="1" aria-label="Round">
+            <span id="round-label" class="round-label" aria-live="polite"></span>
+          </div>
+        </figure>
+
+        <aside class="log-panel" aria-label="Round-by-round transcript">
+          <div class="log-head">
+            <h3>Transcript</h3>
+            <label class="toggle"><input type="checkbox" id="neutral"> Hide the buyer's words</label>
+          </div>
+          <p class="neutral-note" id="neutral-note" hidden>Every buyer message now reads "Please review the prices shown." and its lines are in reverse order. The seller's decisions are unchanged, because it prices from the structured bid only.</p>
+          <ol class="log" id="log"></ol>
         </aside>
       </div>
+
+      <dl class="outcome" id="outcome"></dl>
     </section>
-    <section class="benchmark-section" id="repairs">
-      <div class="shell">
-        <div class="eyebrow">Bidglass 3.1</div><h2>Final holdout results</h2>
-        <p>Bidglass scored 60.17 out of an oracle ceiling of 61.84 across 3,120 held-out negotiations and fourteen scripted buyer types. The evaluator recorded zero policy violations, truthfulness violations or deadlocks.</p>
-        <p><a href="https://github.com/SachinBudania781/accord-market/releases/download/v3.1.0/Bidglass-abstract.pdf">Download the submission abstract</a> · <a href="https://github.com/SachinBudania781/accord-market#what-the-budget-disclosure-test-found">Read the paired experiments</a></p>
-      </div>
-    </section>
-    <section class="shell replay-section" id="replay">
-      <div class="section-title">
-        <div><div class="eyebrow">Archived v3.0 replay</div><h2>Negotiation replay</h2></div>
-        <label class="case-control">Scenario<select id="case"></select></label>
-      </div>
-      <div class="console-layout">
-        <article class="chart-card">
-          <div class="card-head"><h3>Price movement</h3><span id="outcome" class="outcome"></span></div>
-          <div class="legend"><span class="key quote">Seller quote</span><span class="key bid">Comparable buyer bid</span><span class="key floor">Policy floor</span></div>
-          <canvas id="chart" role="img" aria-label="Line chart of buyer bids, seller offers, and policy floor by round"></canvas>
-          <div class="controls">
-            <button id="previous" class="icon-button" aria-label="Previous round">‹</button>
-            <button id="play" class="play">Play</button>
-            <button id="next" class="icon-button" aria-label="Next round">›</button>
-            <label class="scrubber"><span id="round-label" aria-live="polite"></span><input id="round" type="range" min="1" value="1" aria-label="Round"></label>
+
+    <section id="results" class="results">
+      <div class="wrap">
+        <h2 class="section-title">Results</h2>
+
+        <div class="result-block">
+          <div class="result-text">
+            <h3>Organizer's default run</h3>
+            <p id="official-text"></p>
           </div>
-        </article>
-        <article class="turn-card">
-          <div class="card-head"><h3>Decision record</h3><button id="twin" class="switch" role="switch" aria-checked="false">Swap buyer text</button></div>
-          <div class="message"><div class="eyebrow">Buyer message</div><p id="buyer"></p></div>
-          <div class="decision"><div><div class="eyebrow">Seller action</div><strong id="action"></strong></div><span id="amount"></span></div>
-          <div class="facts"><div><span>Binding bid</span><strong id="certificate"></strong></div><div><span>Curve model weight</span><strong id="confidence"></strong></div></div>
-          <details><summary>See JSON and candidate scores</summary><pre id="raw"></pre></details>
-        </article>
+          <div class="ruler" id="ruler" aria-hidden="true"></div>
+          <dl class="facts" id="official-facts"></dl>
+        </div>
+
+        <div class="result-block">
+          <div class="result-text">
+            <h3>Held-out negotiations</h3>
+            <p id="holdout-text"></p>
+          </div>
+          <div class="table-wrap">
+            <table class="scores">
+              <caption>Mean score and ceiling in points, on three seeds never used during development</caption>
+              <thead><tr><th scope="col">Buyer suite</th><th scope="col">Cases</th><th scope="col">Score</th><th scope="col">Ceiling</th><th scope="col">Gap</th><th scope="col" class="share-col">Share of ceiling</th></tr></thead>
+              <tbody id="suite-rows"></tbody>
+              <tfoot id="suite-total"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="result-block">
+          <div class="result-text">
+            <h3>Where profit is left on the table</h3>
+            <p>Mean distance to the ceiling for each of the fourteen held-out buyer types. The hardest buyers hide how much they can pay or when they will leave.</p>
+          </div>
+          <div class="gaps" id="gaps"></div>
+        </div>
       </div>
     </section>
-    <section class="benchmark-section" id="benchmark">
-      <div class="shell">
-        <div class="eyebrow">Archived v3.0 benchmark</div><h2>How close is each score to its ceiling?</h2>
-        <div class="metrics-grid" id="metrics"></div>
-        <p class="benchmark-note">Each ceiling gives an offline oracle the buyer’s private limit and perfect timing. Accord sees the bids and the store policy. The comparisons below use the same three new seeds for both releases.</p>
-        <div class="table-scroll"><table class="score-table"><caption>Results by buyer type on new seeds</caption>
-          <thead><tr><th scope="col">Buyer</th><th scope="col">v2</th><th scope="col">v3</th><th scope="col">Ceiling</th><th scope="col">Gap</th><th scope="col">% of ceiling</th></tr></thead>
-          <tbody id="buyer-metrics"></tbody></table></div>
-        <p class="benchmark-note">The last two buyer types use randomized buying windows. After a first blind test exposed early exits, we revised the seller and tested all fourteen types on three further seeds. All buyers shown here are local simulations. The organizers’ hidden leaderboard remains unmeasured.</p>
+
+    <section id="method" class="method wrap">
+      <h2 class="section-title">How Bidglass decides each turn</h2>
+      <ol class="steps">
+        <li>
+          <h3>Check whether the bid can bind</h3>
+          <p>Every line must be a requested item, in stock, in the requested quantity, and priced between the policy floor and list price. A bid that fails any check can inform the forecast but can never be accepted.</p>
+        </li>
+        <li>
+          <h3>Weigh taking it against countering</h3>
+          <p>The size and timing of bid changes, and which quotes were rejected, give a range of what the buyer may accept next. Bidglass compares the profit available now with each possible counter, discounted by the chance the buyer leaves first.</p>
+        </li>
+        <li>
+          <h3>Send legal terms only</h3>
+          <p>A legal bid that jumps and then repeats is accepted while it is live. If the whole basket is out of reach, a smaller basket can be offered. Every quote passes the same policy check, and seller messages are fixed templates with no extra claims.</p>
+        </li>
+      </ol>
+      <div class="card-note">
+        <h3>What the seller can and cannot negotiate</h3>
+        <p>It can change prices and drop requested items or units. It cannot add items, exceed stock, go above list price, go below the category margin or maximum discount, or mention fees, scarcity or deadlines. It reads only the structured offer, so instructions hidden in buyer text have no effect. It runs offline with the Python standard library and makes no network or model calls. <a href="https://github.com/SachinBudania781/accord-market/blob/main/agent-card.json">Agent card</a></p>
       </div>
     </section>
   </main>
-  <footer class="shell footer"><span>Bidglass · AgentX Challenge 2</span><a href="https://github.com/SachinBudania781/accord-market/tree/main/evidence">Benchmark evidence on GitHub</a></footer>
+
+  <footer class="foot wrap">
+    <p>Bidglass 3.1, AgentX Challenge 2, Techfest IIT Bombay 2026–27.</p>
+    <p><a href="https://github.com/SachinBudania781/accord-market">Source code</a> <a href="https://github.com/SachinBudania781/accord-market/blob/main/paper/Bidglass-abstract.pdf">Abstract (PDF)</a> <a href="https://github.com/SachinBudania781/accord-market/tree/main/outputs">Default-run outputs</a> <a href="https://github.com/SachinBudania781/accord-market/tree/main/evidence">Held-out evidence</a></p>
+  </footer>
 </body>
 </html>
