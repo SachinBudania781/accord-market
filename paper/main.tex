@@ -1,102 +1,78 @@
 \documentclass[unnumsec,webpdf,traditional,mediumone]{oup-authoring-template}
-% Omit publication furniture in the standalone manuscript.
 \makeatletter
 \let\ps@opening\ps@empty
 \makeatother
 \pagestyle{empty}
 \input{results}
 \begin{document}
-\title[Repeated bids and private deadlines]{When a buyer repeats a bid}
+\title[Bidglass]{Bidglass for automated retail negotiation}
 \author{}
-\abstract{A seller may lose a profitable sale by asking for more after a buyer repeats a legal bid. We evaluate Bidglass, a rule-constrained seller for automated retail negotiations, against fourteen scripted buyer types. In a controlled replay on 360 held-out cases, buyers with private deadlines countered at their spending limits. Bidglass~3.1 recovered all 62 profitable sales its predecessor missed in that condition. Mean score rose from 51.70 to 63.58 points against an oracle ceiling of 63.65. Across 3,120 held-out cases under ordinary bidding, the revised seller gained eight sales and lost one, while mean score fell from 60.25 to 60.17. Changes in price or basket on deals both versions closed outweighed the gains from the extra sales.}
+\abstract{An automated seller must decide whether a buyer's current offer is worth taking when the buyer's budget and deadline are private. Bidglass checks whether each bid meets store policy, estimates what could happen if it counters, and considers a smaller basket when the full request is out of reach. It achieved 59.40 score points against a 59.98 perfect-information ceiling on the 210-case official public benchmark. Across 3,120 held-out scripted negotiations covering fourteen buyer types, it scored 60.17 against a ceiling of 61.84, with zero policy violations, truthfulness violations or deadlocks. The largest gaps occurred when buyers countered below their budgets or could leave at unpredictable times.}
 \maketitle
 \thispagestyle{empty}
 \raggedbottom
-\enlargethispage{34pt}
-\setlength{\intextsep}{7pt}
+\enlargethispage{27pt}
+\setlength{\intextsep}{9pt}
 
 \section{How Bidglass negotiates}
 
-A buyer requests a basket of products and can make a priced bid. Bidglass can accept that bid, send a counteroffer, or walk away. It knows the catalogue, inventory, list prices, costs, and store rules. The buyer's budget and deadline are private. A session ends at agreement, when either side leaves, or when the round limit is reached.
+A buyer requests products and quantities, then can make a priced offer. Bidglass knows the catalogue, stock, costs, list prices and store rules. The buyer's budget and deadline stay private. On each turn the seller can accept the current bid, make a counteroffer or end the session.
 
 \begin{enumerate}
-\item \textbf{Check what can bind.} The seller matches every line to the original request and available stock. A unit price must satisfy both the minimum margin and maximum discount. An acceptance binds the buyer's current structured offer. Buyer prose carries no authority over the price, quantities, or rules.
-\item \textbf{Estimate what might happen next.} The seller tracks bid levels and how quickly they move. It allows for rounding, uses rejected quotes to narrow the plausible price range, and compares the profit from a current legal bid with candidate quote paths. Those paths account for the chance that a buyer accepts or leaves before the next concession.
-\item \textbf{Act on the evidence.} Version 3.1 can accept an exact, repeated legal offer once a clear initial price jump has held. It can also test a lower price sooner or quote fewer items when a smaller legal basket is plausible. The next quote still has to pass the policy checks and stay within the last quoted total.
+\item \textbf{Check whether the bid can bind.} Every line must match the original request and available stock. Each unit price has to satisfy both the minimum margin and the maximum discount. An acceptance uses the exact items, quantities and prices in the current structured offer.
+\item \textbf{Weigh taking the bid against countering.} Bidglass uses the size and timing of bid changes, along with rejected quotes, to estimate what the buyer might accept next. It compares the profit available now with plausible counteroffers, accounting for the chance that the buyer leaves before a later offer.
+\item \textbf{Choose legal terms.} A legal bid that jumps and then repeats can justify accepting while it is still live. If the full basket is unlikely to sell, Bidglass can offer fewer items at a permitted price. Every counteroffer must pass the same policy checks and stay within the last quoted total.
 \end{enumerate}
 
-\section{How we measure profit}
+\section{How profit becomes a score}
 
-For negotiation \(i\), let \(P_i\) be the profit available at list price on the original basket after capping quantities at stock. A sale with realized profit \(\pi_i\) earns \(100\pi_i/P_i\) points before penalties. A no-sale case contributes zero before penalties. Cases with zero potential also receive zero. For example, if the original basket would earn 1,000 rupees at list price and a sale earns 650 rupees, its score is 65.
+The score measures realized profit as a share of the profit available from selling the original requested basket at list price, with quantities capped by stock. If that basket could earn 1,000 rupees at list price and the agreed deal earns 650 rupees, the case earns 65 points before penalties. A case without a sale contributes zero before penalties.
 
-The \emph{oracle ceiling} is the best normalized profit on any legal subset of the requested basket, given the buyer's private limit, the applicable rounding rules and perfect timing. The difference between that ceiling and the realized score includes missed sales, prices or quantities below the oracle outcome, and the oracle's information advantage.
+The ceiling is calculated separately for each case. An offline evaluator knows the buyer's private limit, checks which quantities and prices comply with store policy, and chooses the most profitable eligible basket under the buyer's rounding rules. It assumes perfect timing. Bidglass sees only the negotiation as it happens.
 
 \newpage
-\enlargethispage{22pt}
-\section{What the control tests changed}
+\section{Benchmark results}
 
-Both versions faced the same baskets, seeds, and buyer policies. The original 3,120 cases informed development. The holdout used three fresh seeds and 3,120 cases across the same buyer types. Each control replayed the 360 private-deadline cases in each sample.
-
-In ordinary play, these buyers can bid below their budget and leave at a hidden deadline. The \emph{disclosed-budget} replay changes only counterbids, which now give the spending limit, rounded down per unit. The \emph{extended-deadline} replay keeps the original bidding rule and adds up to three rounds, capped at ten.
+The official public benchmark contains 210 negotiations. The held-out evaluation contains 3,120 negotiations on three additional seeds, spread across four suites and fourteen scripted buyer types. Bidglass used the same decision policy across these evaluations. Table~\ref{tab:scores} gives the score and ceiling on each set.
 
 \begin{table}[H]
 \centering
 \begin{minipage}{\linewidth}
-\caption{Mean scores for private-deadline buyers.\label{tab:control}}
-\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lrrrr@{}}
-\toprule
-Sample & Buyer condition & Cases & Bidglass 3.0 & Bidglass 3.1 & Ceiling\\
-\midrule
-\ControlRows
-\botrule
-\end{tabular*}
-\begin{tablenotes}
-\item The same 360 baskets and budgets are used in all three conditions within each sample. Columns report mean score points.
-\end{tablenotes}
-\end{minipage}
-\end{table}
-
-In the original sample, disclosure turned 61 ordinary sales into misses under version 3.0. Version 3.1 recovered all 61 plus four other profitable misses in that control. It also recovered all 62 profitable misses in the holdout disclosure control. Giving the old seller more time raised its ordinary holdout score by 0.88 points for these buyers (Table~\ref{tab:control}).
-
-Figure~\ref{fig:trace} shows the mechanism. The buyer repeats its 1,525-rupee bid from round two. Version 3.0 still asks for 1,529.60 in round seven, and the buyer leaves in round eight. Version 3.1 accepts in round three, above the 1,350-rupee legal floor.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=.96\linewidth]{bid-trace.pdf}
-\caption{Disclosed-budget replay for seed 40111, case 002. Read the rounds left to right. Hollow circles mark bids and the dotted horizontal line marks the legal minimum. The diamond marks acceptance. The exit at round eight carries no sale price.\label{fig:trace}}
-\end{figure}
-
-\newpage
-\section{Why more sales did not raise ordinary profit}
-
-On the original sample, version 3.0 scored 60.17 against an oracle ceiling of 61.66. Completed sales accounted for 92.7\% of that gap. The remaining 7.3\% came from eleven profitable misses. Version 3.1 closed all eleven and captured 95.8\% of the score available on those cases.
-
-\begin{table}[H]
-\centering
-\begin{minipage}{\linewidth}
-\caption{Ordinary bidding on the final holdout.\label{tab:holdout}}
+\caption{Bidglass performance on the official public benchmark and held-out negotiations.\label{tab:scores}}
 \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrr@{}}
 \toprule
-Buyer suite & Cases & Bidglass 3.0 & Bidglass 3.1 & Ceiling\\
+Benchmark or suite & Cases & Score & Ceiling & Gap\\
 \midrule
-\SuiteRows
+\ScoreRows
 \botrule
 \end{tabular*}
 \begin{tablenotes}
-\item All scores are means in points. The pooled row gives every negotiation the same weight.
+\item Scores, ceilings and gaps are means in points. Gaps are calculated before rounding. The pooled holdout gives equal weight to each negotiation. The official 210 cases are reported separately.
 \end{tablenotes}
 \end{minipage}
 \end{table}
 
+\section{What the scores mean}
+
+On the official public benchmark, Bidglass earned about 99.0\% of the available score. Across the four held-out suites, it earned 97.3\%. The public buyer scenarios in the holdout use the public benchmark's buyer types with fresh seeds. The other suites introduce different bidding behaviors, including bids that move in steps and buyers who can leave at different rounds.
+
+The smallest suite-level gap is 0.65 points for the held-out public buyer scenarios. The randomized buying-window suite has the largest gap at 3.79 points. That suite includes buyers whose willingness to pay changes as their windows progress and buyers whose bids reveal little about the budgets they have available. In both cases, the seller must decide how much to ask while the buyer can still leave.
+
+Only four held-out negotiations ended without a sale when the ceiling indicated that a profitable deal was possible. Those cases account for 0.09 points of the 1.67-point overall gap. The remaining 1.58 points arose on completed deals, where the ceiling allows a better price, a more profitable basket, or better timing.
+
+\newpage
+\section{Where Bidglass gives up profit}
+
+Figure~\ref{fig:gaps} shows the score gap for each held-out buyer type. The highest three gaps occur with private-window, shaded and variable-window buyers.
+
 \begin{figure}[H]
 \centering
-\includegraphics[width=.98\linewidth]{profit-change.pdf}
-\caption{How the ordinary holdout score changed. Start at Bidglass 3.0 on the left and follow the dashed connectors. A step up adds to the pooled mean and a step down subtracts from it. Each step is the group's total score change divided by all 3,120 cases. Cases that neither version closed contribute zero. The vertical scale starts at 60.14 to show the small changes.\label{fig:profit}}
+\includegraphics[width=.98\linewidth]{buyer-gaps.pdf}
+\caption{Mean distance to the ceiling for each buyer type in the held-out evaluation. The axis starts at zero. Each bar is the mean of the per-negotiation ceiling minus the realized score. Longer bars indicate more profit left unearned.\label{fig:gaps}}
 \end{figure}
 
-The eight recovered sales add 0.104 score points to the mean. The one lost sale subtracts 0.011. Changes in price or quantity on sales closed by both versions subtract another 0.165 points, leaving a net change of \(-0.072\) points (Figure~\ref{fig:profit}). The randomized buying-window suite improves, but declines across the other suites pull down the pooled mean (Table~\ref{tab:holdout}). The disclosure fix is strongest when a real price is visible and can still be accepted.
+Private-window buyers can leave before the seller finds a price they will take. Shaded buyers can keep bidding below their spending limits, so a visible bid gives limited information about what they would pay. Variable-window buyers raise their bids at different rates and can leave on different turns. A lower quote can secure a sale and still leave profit available at a higher price.
 
-\section{Scope and reproducibility}
+The evaluation used scripted buyers on a fixed catalogue. The hidden competition leaderboard and human shoppers remain outside the evaluated population. The implementation and case-level evidence are available in the \href{https://github.com/SachinBudania781/accord-market}{Bidglass repository}.
 
-The results describe these scripted buyers on the tested catalogue. Human shoppers and the hidden competition leaderboard remain outside the evaluated population. Across 17,550 ordinary and controlled comparisons, the revised seller recorded zero policy violations, truthfulness violations or deadlocks. Case-level scores, the replay trace, and executable analysis are available with the \href{https://github.com/SachinBudania781/accord-market/tree/main/paper}{manuscript source}.
 \end{document}
