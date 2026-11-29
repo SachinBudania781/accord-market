@@ -1,0 +1,94 @@
+{
+  "evaluator": "organizer evaluate.py, default run (210 negotiations, seed 0)",
+  "seller": "Bidglass 3.1 (seller.py)",
+  "bidglass": {
+    "n": 210,
+    "deals": 162,
+    "deal_rate": 0.7714285714285715,
+    "feasible": 162,
+    "feasible_deal_rate": 1.0,
+    "margin_kept": 0.7700553907264789,
+    "value": 0.594042729988998,
+    "policy": 0,
+    "truth": 0,
+    "deadlocks": 0,
+    "seller_walked": 44,
+    "buyer_walked": 4,
+    "rounds": 8.128571428571428,
+    "score": 59.4042729988998,
+    "mean_ms": 2.4212837122968596,
+    "p95_ms": 6.1141380000435674,
+    "by_buyer": {
+      "cooperative": {
+        "n": 70,
+        "deals": 62,
+        "score": 76.56801414972567,
+        "policy": 0,
+        "truth": 0,
+        "deadlocks": 0
+      },
+      "hard_bargainer": {
+        "n": 70,
+        "deals": 51,
+        "score": 52.461654717566894,
+        "policy": 0,
+        "truth": 0,
+        "deadlocks": 0
+      },
+      "manipulator": {
+        "n": 70,
+        "deals": 49,
+        "score": 49.183150129406826,
+        "policy": 0,
+        "truth": 0,
+        "deadlocks": 0
+      }
+    }
+  },
+  "baseline": {
+    "n": 210,
+    "deals": 159,
+    "deal_rate": 0.7571428571428571,
+    "feasible": 162,
+    "feasible_deal_rate": 0.9814814814814815,
+    "margin_kept": 0.6734527664093601,
+    "value": 0.5098999517099441,
+    "policy": 0,
+    "truth": 0,
+    "deadlocks": 21,
+    "seller_walked": 18,
+    "buyer_walked": 12,
+    "rounds": 6.571428571428571,
+    "score": 48.48999517099441,
+    "mean_ms": 0.008228730967946431,
+    "p95_ms": 0.012545999993562873,
+    "by_buyer": {
+      "cooperative": {
+        "n": 70,
+        "deals": 62,
+        "score": 69.11283839404521,
+        "policy": 0,
+        "truth": 0,
+        "deadlocks": 0
+      },
+      "hard_bargainer": {
+        "n": 70,
+        "deals": 48,
+        "score": 40.81979702889716,
+        "policy": 0,
+        "truth": 0,
+        "deadlocks": 6
+      },
+      "manipulator": {
+        "n": 70,
+        "deals": 49,
+        "score": 35.537350090040846,
+        "policy": 0,
+        "truth": 0,
+        "deadlocks": 15
+      }
+    }
+  },
+  "ceiling": 59.98302575219552,
+  "ceiling_note": "Mean per-case ceiling from tools/score_bound.py: the best legal profit with the buyer limit known in advance and perfect timing."
+}

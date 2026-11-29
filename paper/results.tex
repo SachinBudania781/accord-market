@@ -1,15 +1,18 @@
+\newcommand{\DefaultScore}{59.40}
+\newcommand{\BaselineScore}{48.49}
+\newcommand{\DefaultCeiling}{59.98}
+\newcommand{\DefaultDeals}{162}
+\newcommand{\DefaultMargin}{77\%}
+\newcommand{\BaselineMargin}{67\%}
+\newcommand{\BaselineDeadlocks}{21}
+\newcommand{\HoldoutCases}{3,120}
+\newcommand{\HoldoutScore}{60.17}
+\newcommand{\HoldoutCeiling}{61.84}
+\newcommand{\NeutralTurns}{19,635}
+\newcommand{\NeutralCases}{3,330}
+\newcommand{\CodeLines}{901}
 \newcommand{\ScoreRows}{%
-Official public benchmark & 210 & 59.40 & 59.98 & 0.58 \\
-\midrule
-Public buyer scenarios & 630 & 57.59 & 58.24 & 0.65 \\
-Independent stress buyers & 1,050 & 62.35 & 63.45 & 1.10 \\
-Additional buying styles & 720 & 60.99 & 62.24 & 1.26 \\
-Randomized buying windows & 720 & 58.45 & 62.24 & 3.79 \\
-\midrule
-All held-out cases & 3,120 & 60.17 & 61.84 & 1.67 \\
-}
-\newcommand{\OutcomeRows}{%
-Sale completed & 2,418 & 1.58 \\
-No sale, positive ceiling & 4 & 0.09 \\
-No sale, zero ceiling & 698 & 0.00 \\
+Default run, Bidglass 3.1 & 210 & 59.40 & 59.98 \\
+Default run, kit example seller & 210 & 48.49 & 59.98 \\
+Held-out seeds, fourteen buyer types & 3,120 & 60.17 & 61.84 \\
 }

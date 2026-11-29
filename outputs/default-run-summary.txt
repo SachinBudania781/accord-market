@@ -1,0 +1,18 @@
+seller              seller.py
+negotiations        210   (162 where a compliant deal existed)
+deal rate           0.771   (baseline 0.757)   where possible 1.000
+margin kept         0.770   (baseline 0.673)   (share of list-price profit, on deals)
+value               0.594   (baseline 0.510)   (deal rate and margin together)
+policy violations   0   (baseline 0)
+truth violations    0   (baseline 0)
+deadlocks           0   (baseline 21)   (walked away: seller 44, buyer 4)
+rounds              8.1 on average
+latency             2.36 ms/turn, p95 5.94 ms
+SCORE               59.4   (baseline 48.5)
+
+by buyer                n   deals  margin  value  policy  truth  deadlocks  score
+  cooperative            70   0.89   0.86   0.77       0      0         0    76.6
+  hard_bargainer         70   0.73   0.72   0.52       0      0         0    52.5
+  manipulator            70   0.70   0.70   0.49       0      0         0    49.2
+
+transcripts: outputs/default-run-transcripts.jsonl

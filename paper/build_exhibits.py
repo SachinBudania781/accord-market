@@ -1,71 +1,46 @@
-"""Generate the final results table and grayscale figure from the benchmark summary."""
-import csv
+"""Write paper/results.tex: every number in the abstract, read from the committed outputs."""
 import json
 from pathlib import Path
-
-from reportlab.pdfgen.canvas import Canvas
+import re
 
 PAPER = Path(__file__).resolve().parent
-BENCHMARK = json.loads((PAPER.parent / "evidence" / "repair-comparison.json").read_text(encoding="utf-8"))
-HOLDOUT = BENCHMARK["holdout"]
+ROOT = PAPER.parent
 
-SUITES = {
-    "public": "Public buyer scenarios",
-    "stress": "Independent stress buyers",
-    "transfer": "Additional buying styles",
-    "unseen": "Randomized buying windows",
+default = json.loads((ROOT / "outputs" / "default-run.json").read_text(encoding="utf-8"))
+holdout = json.loads((ROOT / "evidence" / "repair-comparison.json").read_text(encoding="utf-8"))["holdout"]["all"]
+neutral = (ROOT / "outputs" / "neutral-text-check.txt").read_text(encoding="utf-8")
+ours, base = default["bidglass"], default["baseline"]
+
+turns = sum(int(n) for n in re.findall(r"(\d+) seller turns, all decisions identical", neutral))
+cases = int(re.search(r"total: (\d+) negotiations", neutral).group(1))
+lines = sum(len((ROOT / name).read_text(encoding="utf-8").splitlines())
+            for name in ("seller.py", "forecast.py", "planner.py", "bid_trend.py"))
+assert ours["policy"] == ours["truth"] == ours["deadlocks"] == 0
+assert holdout["policy"] == holdout["truth"] == holdout["deadlocks"] == 0
+assert ours["deals"] == ours["feasible"]
+
+values = {
+    "DefaultScore": f"{ours['score']:.2f}",
+    "BaselineScore": f"{base['score']:.2f}",
+    "DefaultCeiling": f"{default['ceiling']:.2f}",
+    "DefaultDeals": f"{ours['deals']}",
+    "DefaultMargin": f"{100 * ours['margin_kept']:.0f}\\%",
+    "BaselineMargin": f"{100 * base['margin_kept']:.0f}\\%",
+    "BaselineDeadlocks": f"{base['deadlocks']}",
+    "HoldoutCases": f"{holdout['n']:,}",
+    "HoldoutScore": f"{holdout['new']:.2f}",
+    "HoldoutCeiling": f"{holdout['bound']:.2f}",
+    "NeutralTurns": f"{turns:,}",
+    "NeutralCases": f"{cases:,}",
+    "CodeLines": f"{lines:,}",
 }
-
-
-def table_row(label, row):
-    score, ceiling = row["new"], row["bound"]
-    return f"{label} & {row['n']:,} & {score:.2f} & {ceiling:.2f} & {ceiling - score:.2f}" + r" \\"
-
-
-rows = [table_row("Official public benchmark",
-                  {"n": 210, "new": 59.4042729988998, "bound": 59.98302575219552}), r"\midrule"]
-rows.extend(table_row(label, HOLDOUT[key]) for key, label in SUITES.items())
-rows += [r"\midrule", table_row("All held-out cases", HOLDOUT["all"])]
-with (PAPER.parent / "evidence" / "repair-pairs.csv").open(newline="", encoding="ascii") as stream:
-    cases = [r for r in csv.DictReader(stream) if r["split"] == "holdout" and r["arm"] == "ordinary"]
-
-outcome_rows = []
-for label, closed, has_profit in (
-    ("Sale completed", "1", True),
-    ("No sale, positive ceiling", "0", True),
-    ("No sale, zero ceiling", "0", False),
-):
-    group = [r for r in cases if r["new_closed"] == closed and (float(r["bound"]) > 0) == has_profit]
-    gap = sum(float(r["bound"]) - float(r["new"]) for r in group) / len(cases)
-    outcome_rows.append(f"{label} & {len(group):,} & {gap:.2f}" + r" \\")
-
+rows = [
+    f"Default run, Bidglass 3.1 & 210 & {ours['score']:.2f} & {default['ceiling']:.2f}" + r" \\",
+    f"Default run, kit example seller & 210 & {base['score']:.2f} & {default['ceiling']:.2f}" + r" \\",
+    f"Held-out seeds, fourteen buyer types & {holdout['n']:,} & {holdout['new']:.2f} & {holdout['bound']:.2f}" + r" \\",
+]
 with (PAPER / "results.tex").open("w", encoding="ascii", newline="\n") as output:
-    for command, contents in (("ScoreRows", rows), ("OutcomeRows", outcome_rows)):
-        output.write("\\newcommand{\\" + command + "}{%\n" + "\n".join(contents) + "\n}\n")
-
-fig = Canvas(str(PAPER / "buyer-gaps.pdf"), pagesize=(408, 355), invariant=True)
-fig.setTitle("Mean gap to the oracle ceiling by buyer type")
-gaps = sorted(((key[5:].replace("_", " ").capitalize(), row["bound"] - row["new"])
-               for key, row in HOLDOUT.items() if key.startswith("type ")), key=lambda item: -item[1])
-left, right, bottom, top = 101, 372, 30, 345
-scale = (right - left) / 4.6
-for tick in range(5):
-    x = left + tick * scale
-    fig.setStrokeGray(.42 if tick == 0 else .86)
-    fig.setLineWidth(.6 if tick == 0 else .4)
-    fig.line(x, bottom, x, top)
-    fig.setFillGray(.12)
-    fig.setFont("Helvetica", 9)
-    fig.drawCentredString(x, 18, str(tick))
-for index, (name, gap) in enumerate(gaps):
-    y = top - 12 - 22.8 * index
-    fig.setFont("Helvetica", 9)
-    fig.setFillGray(.12)
-    fig.drawRightString(left - 7, y - 3, name)
-    fig.setFillGray(.32)
-    fig.rect(left, y - 4.5, gap * scale, 9, fill=1, stroke=0)
-    fig.setFillGray(.12)
-    fig.drawString(left + gap * scale + 5, y - 3, f"{gap:.2f}")
-fig.setFont("Helvetica", 9)
-fig.drawCentredString((left + right) / 2, 3, "Mean ceiling minus realized score (points)")
-fig.save()
+    for name, value in values.items():
+        output.write(f"\\newcommand{{\\{name}}}{{{value}}}\n")
+    output.write("\\newcommand{\\ScoreRows}{%\n" + "\n".join(rows) + "\n}\n")
+print((PAPER / "results.tex").read_text(encoding="ascii"))

@@ -1,0 +1,6 @@
+default run: 210 negotiations, 1651 seller turns, all decisions identical
+public holdout: 630 negotiations, 4911 seller turns, all decisions identical
+stress holdout: 1050 negotiations, 7091 seller turns, all decisions identical
+transfer holdout: 720 negotiations, 3206 seller turns, all decisions identical
+unseen holdout: 720 negotiations, 2776 seller turns, all decisions identical
+total: 3330 negotiations
