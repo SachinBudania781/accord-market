@@ -1,6 +1,6 @@
 # Bidglass
 
-Bidglass is a store's selling agent for AgentX Challenge 2, *Selling to Machines* (Techfest, IIT Bombay 2026–27). It negotiates price and bundles with AI buyer agents, closes as many profitable deals as it can, never breaks store policy and never says anything the store data does not support. The repository keeps its original name, Accord.
+Bidglass, by Sachin Budania and Karthik Patni (IIT Bombay), is a store's selling agent for AgentX Challenge 2, *Selling to Machines* (Techfest, IIT Bombay 2026–27). It negotiates price and bundles with AI buyer agents, closes as many profitable deals as it can, never breaks store policy and never says anything the store data does not support. The repository keeps its original name, Accord.
 
 **[Watch real negotiations on the replay site](https://sachinbudania781.github.io/accord-market/)** · [Abstract (PDF)](paper/Bidglass-abstract.pdf) · [Overleaf source](paper/Bidglass-abstract.zip) · [Architecture note](submission/architecture.md) · [Agent card](agent-card.json)
 

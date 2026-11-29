@@ -90,5 +90,10 @@
     }
   },
   "ceiling": 59.98302575219552,
-  "ceiling_note": "Mean per-case ceiling from tools/score_bound.py: the best legal profit with the buyer limit known in advance and perfect timing."
+  "ceiling_note": "Mean per-case ceiling from tools/score_bound.py: the best legal profit with the buyer limit known in advance and perfect timing.",
+  "ceiling_by_buyer": {
+    "cooperative": 77.42465087836133,
+    "hard_bargainer": 52.874140919306704,
+    "manipulator": 49.65028545891853
+  }
 }
