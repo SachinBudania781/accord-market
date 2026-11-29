@@ -151,10 +151,6 @@ $("play").addEventListener("click", () => {
   }, 1050);
 });
 
-const headline = data.public[0];
-$("hero-score").textContent = headline.accord.score.toFixed(2);
-$("hero-comparison").textContent = `vs ${headline.baseline.score.toFixed(1)} baseline · ${(headline.accord.score - headline.baseline.score).toFixed(1)} points gained`;
-$("hero-foot").textContent = `Calculated upper bound ${data.defaultBound.upper_bound.toFixed(2)} points · ${data.defaultBound.zero_profit_cases} of ${headline.accord.n} cases have no profitable legal deal.`;
 const suiteNames = {public: "Official public buyers", stress: "Independent stress buyers", transfer: "Additional buying styles", unseen: "Randomized buying windows"};
 for (const group of data.groups.filter(row => row.split === "new seeds")) {
   $("metrics").append(metric(suiteNames[group.suite], group));

@@ -2,7 +2,18 @@
 
 Bidglass is a Python seller for AgentX Challenge 2, *Selling to Machines*. It prices the requested stock, checks binding bids against store policy and can offer a smaller basket when the whole order costs too much. The repository retains its original name, Accord.
 
-[Read the Bidglass 3.1 research abstract (PDF)](paper/Bidglass-abstract.pdf) · [LaTeX source and figures](paper)
+[Download Bidglass 3.1](https://github.com/SachinBudania781/accord-market/releases/tag/v3.1.0) · [Read the three-page submission abstract](paper/Bidglass-abstract.pdf) · [LaTeX source and figures](paper)
+
+## Bidglass 3.1 results
+
+| Evaluation | Cases | Score | Oracle ceiling |
+| --- | ---: | ---: | ---: |
+| Official public benchmark | 210 | 59.40 | 59.98 |
+| Final holdout across fourteen scripted buyer types | 3,120 | 60.17 | 61.84 |
+
+The score measures profit relative to the list-price profit on the original stock-capped basket. The oracle ceiling assumes the buyer's budget is known and grants perfect timing. The revised seller recorded zero policy violations, truthfulness violations or deadlocks on the final holdout. [Paired case records](evidence/repair-pairs.csv) · [Scores by suite and buyer type](evidence/repair-comparison.json)
+
+Run `python -m unittest discover -s tests -v` from the repository root. The seller uses the Python standard library. The paired benchmark also requires the organizer's starter kit.
 
 ## What the budget-disclosure test found
 
