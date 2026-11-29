@@ -1,12 +1,47 @@
-# Accord
+# Bidglass
 
-Accord is a Python seller for AgentX Challenge 2, Selling to Machines. It uses the buyer’s bids to decide when to hold a price, make a concession, sell a smaller basket or walk away. The decision record shows what the buyer offered and which terms the seller could legally accept.
+Bidglass is a Python seller for AgentX Challenge 2, *Selling to Machines*. It prices the requested stock, checks binding bids against store policy and can offer a smaller basket when the whole order costs too much. The repository retains its original name, Accord.
+
+## What the budget-disclosure test found
+
+In negotiation `neg-002` on seed 40111, the buyer raised its offer to ₹1,525 and repeated it. Version 3.0 kept asking for more. Its last quote was ₹1,529.60, and the buyer left. Version 3.1 accepts ₹1,525 on round three. The decision uses the current items, quantities, prices and prior bids. The buyer's private budget and deadline are available only to the evaluator.
+
+On the paper’s 360 private-window cases, making the buyer disclose its budget had turned 61 ordinary sales into misses under v3.0. Replaying the same intervention with v3.1 recovered **all 61**. Across that control arm, v3.1 recovered **65 of 65** previously missed profitable sales and scored **63.10 of 63.17**. The extra cases had also failed under ordinary bidding.
+
+In the original 3,120 ordinary negotiations, v3.1 recovered **11 of 11** missed opportunities and earned **95.8%** of the oracle profit on those cases, measured in evaluator points. It quotes affordable quantities sooner and tests a lower price when bids reveal a short buying window. Across all cases in that split, mean score moved from 60.174 to 60.131. Earlier concessions can close a sale for less than the buyer would eventually have paid.
+
+| Paired comparison | Cases | v3.0 | v3.1 | Oracle | Previous feasible misses recovered | Previous sales lost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original paper, ordinary | 3,120 | 60.17 | 60.13 | 61.66 | 11/11 | 0 |
+| First repair validation, ordinary | 3,120 | 61.77 | 61.95 | 63.57 | 20/20 | 0 |
+| Rounding validation, ordinary | 2,080 | 60.99 | 61.19 | 62.72 | 11/11 | 0 |
+| Basket validation, ordinary | 2,080 | 61.01 | 61.23 | 62.83 | 23/23 | 0 |
+| Final holdout, ordinary | 3,120 | 60.25 | 60.17 | 61.84 | 8/11 | 1 |
+| Original paper, disclosed budget | 360 | 50.80 | 63.10 | 63.17 | 65/65 | 0 |
+| Final holdout, disclosed budget | 360 | 51.70 | 63.58 | 63.65 | 62/62 | 0 |
+| Original paper, extended deadline | 360 | 59.83 | 59.39 | 63.17 | 2/2 | 0 |
+| Final holdout, extended deadline | 360 | 59.97 | 59.71 | 63.65 | 1/1 | 0 |
+
+The final holdout used seeds 734087, 891019 and 967919 after the last policy change. The other four splits informed development. In total, the comparison covers **13,520 ordinary negotiations** and **4,030 controlled replays** per seller. The revised seller recorded zero policy violations, truthfulness violations or deadlocks across those runs. On the separate 210-case default public set it scored **59.40 of 59.98** (v3.0 scored 59.52). The hidden competition leaderboard remains unmeasured. [Case-by-case scores](evidence/repair-pairs.csv) · [Each suite and buyer type](evidence/repair-comparison.json)
+
+### Reproduce the paired comparison
+
+Obtain the organizer's kit separately and extract the v3.0.0 source into a second directory. Run the following from the current checkout, replacing the three paths. Repeat the two audit commands for each suite (`public`, `stress`, `transfer`, `unseen`). Each command writes a separate file for its suite. Then compare the two directories.
+
+```sh
+python -m unittest discover -s tests -v
+python tools/repair_audit.py --kit /path/to/kit --seller /path/to/v3.0.0 --suite public --seeds 40111 62299 87721 109739 173867 236983 351707 452039 517933 629281 734087 891019 967919 --output before
+python tools/repair_audit.py --kit /path/to/kit --seller . --suite public --seeds 40111 62299 87721 109739 173867 236983 351707 452039 517933 629281 734087 891019 967919 --output after
+python tools/compare_repairs.py --before before --after after --output comparison
+```
+
+## Archived v3.0 benchmark and replay
 
 Accord scored **59.52 of 59.98** on the official default set. On the 1,050 stress negotiations where v2 scored 56.07, v3 reached **62.14 of 63.12**. All scores use the organizer’s evaluator.
 
 [Open the judge replay](https://sachinbudania781.github.io/accord-market/) · [Download release 3.0 and the three-minute demo](https://github.com/SachinBudania781/accord-market/releases/tag/v3.0.0)
 
-## How close did it get?
+### How close did v3.0 get?
 
 | Suite | Negotiations | v2 | v3 | Oracle ceiling | Gap | % of ceiling |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -26,11 +61,11 @@ Accord scored **59.52 of 59.98** on the official default set. On the 1,050 stres
 
 The default is part of the original public suite. Counting each suite and seed once gives **10,580 negotiations**, 8,081 deals, 0 policy violations, 0 truthfulness violations and 0 deadlocks. Different suites can reuse seeds and baskets. The public buyers come from the kit. The other eleven types are local simulations. The hidden LLM leaderboard has not been evaluated. [Per-seed results and bounds](evidence/bound-comparison.json)
 
-## Where the ceiling comes from
+### Where the ceiling comes from
 
 Each negotiation earns its actual profit divided by the profit at list price for the original stock-capped basket. A walk earns zero and violations or deadlocks incur penalties. For the ceiling, an offline oracle knows the buyer’s private limit, tries every requested sub-basket within stock and policy, and keeps the most profitable result, granting perfect timing and zero penalties. On the public kit it accounts for the extra rupee allowed on seller quotes and rounded buyer bids. The other suites use buyers who round bids down and grant no extra rupee. On the default set, 48 of 210 cases have zero attainable legal profit even under these assumptions. The mean of the 210 individual ceilings is 59.983. A different mix of baskets and budgets changes that number. [Oracle implementation](tools/score_bound.py)
 
-## Results by buyer type
+### Version 3.0 results by buyer type
 
 Both releases ran on the same three final seeds, 40111, 62299 and 87721. The pricing policy was frozen before scoring those seeds. The fresh-seed comparison measures generalization to new negotiations within the tested buyer families.
 
@@ -55,13 +90,13 @@ The first blind run with randomized buying windows scored 55.31 against a 61.37 
 
 Two buyers can make identical bids and leave at the same time with different private limits. If one can pay 80 and the other 95, a single final quote cannot earn both amounts. The oracle gives each buyer its own ideal quote. Persistently shaded bids and uncertain buying windows expose this gap.
 
-## How the seller works
+### How the v3.0 seller works
 
 Accord intersects price intervals from comparable lines, then fits rounded concession curves and early discounts to the observed sequence. It checks for flat bids, reversals and step changes. A likely deadline can bring a quote forward. Low bids that give little information trigger a sequence of price probes. The seller checks every outgoing quote and accepts only the exact current structured bid after checking it against catalogue, stock, demand and pricing policy. The runtime has no access to the oracle, seed, buyer identity or private budget. Calibration uses the known local simulations. [Architecture](submission/architecture.md) · [Agent card](agent-card.json)
 
-## Reproduce the scores
+### Reproduce the v3.0 scores
 
-Use Python 3.9 or later and keep `seller.py`, `forecast.py`, `bid_trend.py` and `planner.py` together. Extract the organizer’s kit separately. Run from the repository directory.
+Use Python 3.9 or later and keep `seller.py`, `forecast.py`, `bid_trend.py` and `planner.py` together. Extract the organizer’s kit separately. Run from the archived v3.0.0 checkout to reproduce these tables.
 
 ```sh
 python -m unittest discover -s tests -v

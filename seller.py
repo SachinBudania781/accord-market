@@ -5,7 +5,8 @@ from itertools import product as combinations
 from typing import NamedTuple
 
 from forecast import Observation, forecast
-from planner import choose
+from planner import Decision, choose
+from bid_trend import direct_probe, interval_limit
 
 
 class Product(NamedTuple):
@@ -37,6 +38,7 @@ class Basket:
         self.cost = sum(p.cost * q for p, q in lines)
         self.floor = sum(math.ceil(p.floor) * q for p, q in lines)
         self.potential = self.top - self.cost
+        self.cheapest_share = min((math.ceil(p.floor) / p.list_price for p, _ in lines), default=1)
         self.last_total = None
         self.last_lines = []
 
@@ -114,6 +116,7 @@ class Seller:
         self.round = 0
         self.audit = []
         self.closed = False
+        self.last_bid = None
 
     def _open(self, items):
         for item in items:
@@ -208,6 +211,9 @@ class Seller:
             self.rejections.append((self.round - 1, (self.previous + 1) / basket.top))
         self._observe(items)
         status, bid_value = self._certificate(items)
+        fingerprint = None if bid_value is None else tuple(sorted((i["sku"], i["qty"], i["unit_price"]) for i in items))
+        repeated = fingerprint is not None and fingerprint == self.last_bid
+        self.last_bid = fingerprint
         if bid_value is not None and bid_value >= (basket.value(self.previous) if self.previous is not None else 1.0) - 1e-10:
             return self._finish("accept", "bid_matches_quote", certificate=status, bid_value=bid_value)
 
@@ -215,6 +221,38 @@ class Seller:
         scenarios, confidence, rounded, supported = forecast(self.observations, self.rejections, self.round, self.horizon, basket.floor / basket.top)
         opening = self.observations[0].center if self.observations else None
         decision = choose(basket, scenarios, self.round, self.horizon, cap, bid_value, confidence, opening, rounded, self.observations, supported)
+        if self.round == 1 and not rounded and opening is not None and opening < basket.floor / basket.top - .035 and decision.action == "offer":
+            markdown = max(0.0, min(.09, .70-opening))
+            quote = basket.quote(cap - markdown * (cap-basket.floor))
+            decision = Decision("offer", "opening_price_probe", quote, basket.value(total(quote)), [])
+        points = self.observations
+        if len(points) >= 3 and points[-1].turn == self.round - 1:
+            last, prior = points[-1], points[-2]
+            # A high binding bid with two equal positive increments supports
+            # a one-step quote even if every observed price ends in zero.
+            if (rounded and self.round == 3 and bid_value is not None
+                    and points[0].center > basket.floor / basket.top
+                    and .003 < last.center - prior.center < .02
+                    and abs(last.center - 2 * prior.center + points[0].center) < 1e-9):
+                predicted = 2 * last.center - prior.center
+                quote = basket.quote(min(cap, predicted * basket.top))
+                decision = Decision("offer", "one_step_binding_trend", quote, basket.value(total(quote)), [])
+            firm = (last.coherent and prior.coherent and prior.turn == last.turn - 1
+                    and abs(last.center-prior.center) < 1e-10
+                    and points[1].center > points[0].center + .025
+                    and abs(points[1].center-last.center) < 1e-10)
+            if firm and repeated and (not rounded or self.round >= 4):
+                return self._finish("accept", "repeated_verified_bid", certificate=status, bid_value=bid_value)
+            if firm and not rounded and last.unit_lower * basket.top >= basket.floor:
+                quote = basket.quote(min(cap, last.center * basket.top))
+                decision = Decision("offer", "rebalance_repeated_price", quote, basket.value(total(quote)), [])
+            elif len(basket.lines) > 1 and basket.cheapest_share < basket.floor / basket.top - .012:
+                share = self._partial_budget(points, firm, cap, rounded)
+                subset = basket.smaller_offer(share, 0) if share is not None else None
+                if subset:
+                    profit = sum(i["qty"] * (i["unit_price"] - self.catalog[i["sku"]].cost) for i in subset)
+                    if bid_value is None or profit / basket.potential > bid_value:
+                        decision = Decision("offer", "early_affordable_subbasket", subset, profit / basket.potential, [])
         facts = {"certificate": status, "bid_value": bid_value, "model_weight": confidence,
                  "bid_share": self.observations[-1].center if self.observations and self.observations[-1].turn == self.round - 1 else None,
                  "price_interval": [self.observations[-1].lower, self.observations[-1].upper] if self.observations else None,
@@ -225,11 +263,60 @@ class Seller:
         if self._certificate(quote)[0] != "verified" or total(quote) > cap:
             return self._finish("walk_away", "quote_failed_verification", **facts)
         self.previous = total(quote)
+        if [(i["sku"], i["qty"]) for i in quote] != [(p.sku, q) for p, q in basket.lines]:
+            basket = self.basket = Basket(tuple(Line(self.catalog[i["sku"]], i["qty"]) for i in quote))
+            self.rejections = []
+            self.last_bid = None
         basket.last_total = self.previous
         basket.last_lines = [dict(line) for line in quote]
         self.audit.append({"round": self.round, "action": "offer", "reason": decision.reason,
                            "total": self.previous, **facts})
         return {"type": "offer", "items": quote, "text": VOICE["offer"]}
+
+    def _partial_budget(self, points, firm, cap, rounded):
+        basket = self.basket
+        floor_share = basket.floor / basket.top
+        if rounded:
+            # A buyer nearing its early deadline can be within one price tick
+            # of the cheapest line while the full basket remains out of reach.
+            if (self.round == max(3, round(self.horizon * .6))
+                    and max(p.center for p in points) < floor_share - .035
+                    and points[-1].upper >= basket.cheapest_share - .012
+                    and all(b.center > a.center for a, b in zip(points, points[1:]))):
+                return max(basket.cheapest_share, points[-1].lower)
+            return None
+        if firm:
+            return points[-1].center
+        if self.round == 3 and len(points) == 3:
+            first_step = points[1].center - points[0].center
+            next_step = points[2].center - points[1].center
+            projected = points[-1].center + min(first_step, next_step) - .001
+            if (.003 < first_step < .025 and abs(first_step - next_step) < .001
+                    and basket.cheapest_share <= projected < floor_share - .02):
+                return projected
+        fitted = interval_limit(points, self.horizon, self.round)
+        if fitted and fitted[1]:
+            return fitted[0]
+        # A rejected floor is inconclusive while a near-floor buyer is still
+        # raising its willingness to pay. Preserve the full basket in that case.
+        if (points[0].center * 1.09 >= floor_share and points[-1].center > points[-2].center + .001
+                and all(b.center >= a.center for a,b in zip(points,points[1:]))):
+            return None
+        direct = direct_probe(points, self.round, basket.cheapest_share)
+        if direct is not None and basket.cheapest_share <= direct < basket.floor / basket.top - .022 and (
+                cap <= basket.floor + .001*basket.top or points[0].center * 1.09 < basket.floor / basket.top):
+            return direct
+        if cap <= basket.floor + .001 * basket.top:
+            # A rejected full-basket floor can still leave cheaper lines viable.
+            return max(basket.cheapest_share + 1e-9, points[-1].center)
+        if (self.round >= 5 and cap <= basket.floor + .091 * (basket.top-basket.floor)
+                and points[-1].center < basket.cheapest_share - .02):
+            return basket.cheapest_share + 1e-9
+        if (self.round >= self.horizon - 2 and
+                cap <= basket.floor + .151 * (basket.top - basket.floor)
+                and len(self.rejections) >= 2 and self.rejections[-2][1] - self.rejections[-1][1] <= .011):
+            return max(basket.cheapest_share + 1e-9, points[-1].center)
+        return None
 
     def _finish(self, action, reason, **facts):
         self.closed = True

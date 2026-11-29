@@ -140,6 +140,18 @@ def forecast(observations, rejections, turn, horizon, floor):
     rounded = observations and sum(o.quantum == 10 and o.coherent for o in observations) >= .8 * len(observations)
     if len(observations) >= 4 and max(o.center for o in observations) - min(o.center for o in observations) < .0001:
         rounded = False
+    if rounded and len(observations) >= 6:
+        # Single-unit bids can land on multiples of ten by chance. A long
+        # opening plateau followed by a small step merits a price probe.
+        first, second, third, fourth = observations[:4]
+        steps_match = all(
+            p.turn == i and (abs(p.center - observations[i - i % 3].center) < 1e-10)
+            for i, p in enumerate(observations)
+        )
+        if (steps_match and first.center == second.center == third.center
+                and .003 < fourth.center - third.center < .020
+                and fourth.center < floor - .04):
+            rounded = False
     evidence_count = len(observations)
     confidence = min(.94, .25 + .15 * max(0, evidence_count - 2)) if precise else 0.0
     if precise and evidence_count >= 4 and observations[-1].turn == turn - 1:

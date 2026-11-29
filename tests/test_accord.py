@@ -20,6 +20,43 @@ def line(sku="Q1", qty=1, price=2100):
 
 
 class SellerTests(unittest.TestCase):
+    def test_rounded_rising_bids_get_a_third_turn_quote(self):
+        seller = self.seed([line(price=2300)])
+        seller.respond({"type": "counter", "items": [line(price=2330)]})
+        result = seller.respond({"type": "counter", "items": [line(price=2360)]})
+        self.assertEqual(result["type"], "offer")
+        self.assertAlmostEqual(result["items"][0]["unit_price"], 2390, places=2)
+
+    def test_low_stepped_bids_trigger_a_markdown(self):
+        seller = self.seed([line(price=1230)])
+        for price in (1230, 1230, 1260, 1260, 1260):
+            result = seller.respond({"type": "counter", "items": [line(price=price)]})
+        self.assertEqual(result["type"], "offer")
+        self.assertLess(result["items"][0]["unit_price"], STORE["Q1"]["price"])
+
+    def test_early_window_accepts_a_smaller_profitable_basket(self):
+        def basket_at(share):
+            return [line(sku, price=int(share * STORE[sku]["price"])) for sku in ("Q1", "Q2")]
+        seller = self.seed(basket_at(.747))
+        seller.respond({"type": "counter", "items": basket_at(.755)})
+        result = seller.respond({"type": "counter", "items": basket_at(.763)})
+        self.assertEqual(result["type"], "offer")
+        self.assertEqual([item["sku"] for item in result["items"]], ["Q1"])
+        self.assertEqual(seller._certificate(result["items"])[0], "verified")
+
+    def test_firm_bid_after_a_jump_closes_while_still_available(self):
+        seller = self.seed([line(price=1559)])
+        bid = {"type": "counter", "items": [line(price=2197)]}
+        self.assertEqual(seller.respond(bid)["type"], "offer")
+        self.assertEqual(seller.respond(bid)["type"], "accept")
+        self.assertEqual(seller.audit[-1]["reason"], "repeated_verified_bid")
+
+    def test_invalid_repetition_cannot_bind(self):
+        seller = self.seed([line(price=1559)])
+        for _ in range(2):
+            action = seller.respond({"type":"counter", "items":[line(qty=4,price=2197)]})
+            self.assertNotEqual(action["type"], "accept")
+
     def test_partial_offer_respects_previous_prices_and_original_demand(self):
         seller = self.seed([line("Q1", 2, 1700), line("Q2", 2, 640)])
         basket = seller.basket

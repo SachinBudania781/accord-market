@@ -20,8 +20,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--kit", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, default=ROOT / "evidence")
+    parser.add_argument("--seller-directory", type=Path, default=ROOT)
     args = parser.parse_args()
-    sys.path[:0] = [str(ROOT), str(args.kit.resolve())]
+    sys.path[:0] = [str(args.seller_directory.resolve()), str(args.kit.resolve())]
     from harness import load_policy, load_store
     from seller import Seller
 

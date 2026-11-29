@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b5f">
-  <title>Accord · Negotiation replay</title>
+  <title>Bidglass · Negotiation replay</title>
   <meta name="description" content="Replay an agent-to-agent sale and inspect the evidence behind each quote.">
   <link rel="stylesheet" href="style.css">
   <script defer src="replay-data.js"></script>
@@ -13,7 +13,7 @@
 <body>
   <header class="site-header">
     <div class="shell header-content">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>Accord<span class="brand-period">.</span></a>
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>Bidglass<span class="brand-period">.</span></a>
       <nav aria-label="Project"><a href="#replay">Replay</a><a href="#benchmark">Benchmark</a><a href="https://github.com/SachinBudania781/accord-market">GitHub</a></nav>
     </div>
   </header>
@@ -27,16 +27,23 @@
           <a class="primary" href="#replay">Inspect a negotiation</a>
         </div>
         <aside class="hero-card" aria-label="Default public benchmark">
-          <div class="context">Default public benchmark</div>
+          <div class="context">Version 3.0 · Default public benchmark</div>
           <div class="hero-number" id="hero-score">–</div>
           <div class="hero-comparison" id="hero-comparison"></div>
           <div class="hero-card-footer" id="hero-foot"></div>
         </aside>
       </div>
     </section>
+    <section class="benchmark-section" id="repairs">
+      <div class="shell">
+        <div class="eyebrow">Bidglass 3.1</div><h2>When the buyer repeats its best bid</h2>
+        <p>In the 360-case budget-disclosure test, the revised seller recovered all 61 sales that disclosing the budget had previously cost. The mean score rose from 50.80 to 63.10, against a 63.17 ceiling.</p>
+        <p>It also closed all eleven original missed opportunities. Across 3,120 ordinary negotiations on the final holdout, the mean moved from 60.25 to 60.17. <a href="https://github.com/SachinBudania781/accord-market#what-the-budget-disclosure-test-found">Read the paired results and tradeoffs</a>.</p>
+      </div>
+    </section>
     <section class="shell replay-section" id="replay">
       <div class="section-title">
-        <div><div class="eyebrow">Judge console</div><h2>Negotiation replay</h2></div>
+        <div><div class="eyebrow">Archived v3.0 replay</div><h2>Negotiation replay</h2></div>
         <label class="case-control">Scenario<select id="case"></select></label>
       </div>
       <div class="console-layout">
@@ -62,7 +69,7 @@
     </section>
     <section class="benchmark-section" id="benchmark">
       <div class="shell">
-        <div class="eyebrow">Reproducible evidence</div><h2>How close is each score to its ceiling?</h2>
+        <div class="eyebrow">Archived v3.0 benchmark</div><h2>How close is each score to its ceiling?</h2>
         <div class="metrics-grid" id="metrics"></div>
         <p class="benchmark-note">Each ceiling gives an offline oracle the buyer’s private limit and perfect timing. Accord sees the bids and the store policy. The comparisons below use the same three new seeds for both releases.</p>
         <div class="table-scroll"><table class="score-table"><caption>Results by buyer type on new seeds</caption>
@@ -72,6 +79,6 @@
       </div>
     </section>
   </main>
-  <footer class="shell footer"><span>Accord · AgentX Challenge 2</span><a href="https://github.com/SachinBudania781/accord-market/tree/main/evidence">Benchmark evidence on GitHub</a></footer>
+  <footer class="shell footer"><span>Bidglass · AgentX Challenge 2</span><a href="https://github.com/SachinBudania781/accord-market/tree/main/evidence">Benchmark evidence on GitHub</a></footer>
 </body>
 </html>

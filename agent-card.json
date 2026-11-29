@@ -1,5 +1,5 @@
 {
-  "name": "Accord",
+  "name": "Bidglass",
   "role": "Seller agent for a supplied catalogue and pricing policy",
   "protocol": {
     "transport": "Caller-hosted Python JSON message exchange",

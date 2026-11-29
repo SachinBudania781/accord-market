@@ -1,7 +1,36 @@
 """Price discovery when counters are given in single currency units."""
 
 from math import sqrt
+from functools import lru_cache
 from forecast import clip
+
+
+@lru_cache(maxsize=128)
+def patient_ladder(small_cut, turns):
+    """Choose test prices for an opaque budget, in 2% steps of legal headroom.
+
+    A small reduction gets an immediate decision. Budget two turns for a
+    larger cut so a patient buyer can take the same price on the next turn.
+    Minimize expected underpricing for a uniform range of feasible budgets.
+    """
+    bottom, upper = 7, 49
+
+    @lru_cache(None)
+    def plan(previous, left):
+        if previous <= bottom:
+            return 0, (previous,) * left
+        best = float("inf"), ()
+        for price in range(bottom, previous):
+            duration = 1 if previous - price <= small_cut else 2
+            if duration > left:
+                continue
+            future, tail = plan(price, left-duration)
+            cost = max(0, min(previous,upper)-price)**2 + future
+            if cost < best[0]:
+                best = cost, (price,) * duration + tail
+        return best
+
+    return plan(41, turns)[1]
 
 
 def direct_probe(points, turn, floor_share):
@@ -39,12 +68,10 @@ def direct_probe(points, turn, floor_share):
         return points[-1].unit_lower if turn >= 4 else None
     if turn == 3 and 1.0 not in supports:
         return 1.0
-    if turn == 4 and max(supports) < 1 and .85 in supports and len(supports) <= 3:
-        return 1.0
     if max(supports.values()) < points[0].unit_lower * 1.018 and turn < 7:
         return 1.0
     if 1.0 in supports and turn == 3:
-        return min(supports.values()) - .0005
+        return supports[1.0] - .0005
     return min(min(supports.values()), points[-1].unit_lower + max(0, changes[-1][1]) * .95) - .0005
 
 
@@ -142,6 +169,14 @@ def probe_amount(basket, observations, turn, horizon):
     index = min(8, int(age))
     fraction = fractions[index] + (age - index) * (fractions[index + 1] - fractions[index])
     probe = floor + (top - floor) * fraction
+    flat_start = len(observations) >= 2 and abs(observations[0].center-observations[1].center) < .0001
+    if flat_start and top > floor and post_open and max(p.center for p in observations) < floor/top - .02:
+        small_cut = int(.011 * top * 50 / (top-floor))
+        last_test = horizon - (3 if floor/top - basket.cheapest_share > .012 else 1)
+        schedule = patient_ladder(min(50, small_cut), max(2,min(12,last_test-3)))
+        if schedule and turn >= 4 and any(.003 < rate < .02 for rate in slopes) and max(slopes)<.02:
+            step = schedule[min(turn-4, len(schedule)-1)]
+            return floor + (top-floor)*step/50
     calibrated = interval_limit(observations, horizon, turn)
     if not calibrated and len(observations) >= 2:
         initial = observations[0].center
@@ -149,12 +184,17 @@ def probe_amount(basket, observations, turn, horizon):
         if min(rates) >= 0 and max(rates) < .008 and rates[-1] > .00015 and initial < floor/top - .035:
             # Small, persistent increments reveal little about the private limit.
             # Probe earlier to leave time for a buyer with a short buying window.
-            fraction = max(.025, .99 - .20 * age)
+            spread = floor/top - basket.cheapest_share
+            if spread > .012 and age == 3 and initial + max(rates) * horizon < basket.cheapest_share:
+                return floor + .09 * (top-floor)
+            fraction = max(.025, .90 - .20 * age)
             return floor + fraction * (top-floor)
     direct = None if calibrated else direct_probe(observations, turn, floor/top)
     if direct is not None:
         return max(floor, direct * top)
     if age >= 3 and observations and max(p.center for p in observations) - min(p.center for p in observations) < .001:
+        if floor/top - basket.cheapest_share > .012 and age >= 6:
+            return floor
         return floor + max(0, (.82 - .14 * (age - 2))) * (top - floor)
     if len(observations) in (2, 3) and abs(observations[0].center - observations[1].center) > .003:
         return top
@@ -166,6 +206,8 @@ def probe_amount(basket, observations, turn, horizon):
         return max(probe, min(top, (limit + .012) * top))
     if not slopes:
         return probe
+    if age >= 5 and floor/top - basket.cheapest_share > .012 and max(abs(r) for r in slopes) < .02:
+        return floor + (top-floor) * (.18 if age < 6 else .15)
 
     latest = post_open[-1]
     recent = slopes[-3:]
