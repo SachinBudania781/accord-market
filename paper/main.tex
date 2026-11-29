@@ -1,0 +1,41 @@
+\documentclass[unnumsec,webpdf,traditional,mediumone]{oup-authoring-template}
+% A standalone abstract has no journal issue, DOI or running publication header.
+\makeatletter
+\let\ps@opening\ps@empty
+\let\tablerows\@@input
+\makeatother
+\pagestyle{empty}
+\begin{document}
+\title[Repeated bids and private deadlines]{When a buyer repeats a bid}
+\author{}
+\abstract{Can an automated seller earn more by accepting a repeated bid? We compared two versions of Bidglass on identical negotiations with fourteen scripted buyer types. The revised seller checks whether a repeated bid after a price increase meets its stock and margin rules. When buyers with private deadlines bid their full budget, it recovered all 62 previously missed profitable sales on 360 held-out cases. Mean score rose from 51.70 to 63.58 against a ceiling of 63.65. In 3,120 ordinary holdout negotiations it recovered eight sales and lost one, yet mean score fell from 60.25 to 60.17. Lower prices on deals both versions closed outweighed the gains from additional sales.}
+\maketitle
+\thispagestyle{empty}
+\raggedbottom
+\enlargethispage{24pt}
+\setlength{\intextsep}{5pt}
+\begin{table}[H]
+\centering
+\begin{minipage}{\linewidth}
+\caption{Mean normalized profit on the original cases and three held-out seeds.\label{tab:paired}}
+\centering
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Sample & Condition & Cases & Bidglass 3.0 & Bidglass 3.1 & Ceiling\\
+\midrule
+\tablerows results.tex
+\botrule
+\end{tabular*}
+\begin{tablenotes}
+\item The deadline control adds up to three turns. In the disclosure control, each counterbid equals the buyer's budget. A score of 100 equals profit on the original basket at list price, subject to stock. The ceiling assumes the best legal basket, a known budget and perfect timing.
+\end{tablenotes}
+\end{minipage}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{profit-change.pdf}
+\caption{Contributions to the change in ordinary holdout profit. Each bar divides the total profit-score change for that group by all 3,120 negotiations. Sales closed by both sellers contributed the largest loss.\label{fig:gap}}
+\end{figure}
+
+\end{document}

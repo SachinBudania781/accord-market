@@ -2,6 +2,8 @@
 
 Bidglass is a Python seller for AgentX Challenge 2, *Selling to Machines*. It prices the requested stock, checks binding bids against store policy and can offer a smaller basket when the whole order costs too much. The repository retains its original name, Accord.
 
+[Read the Bidglass 3.1 research abstract (PDF)](paper/Bidglass-abstract.pdf) · [LaTeX source and figures](paper)
+
 ## What the budget-disclosure test found
 
 In negotiation `neg-002` on seed 40111, the buyer raised its offer to ₹1,525 and repeated it. Version 3.0 kept asking for more. Its last quote was ₹1,529.60, and the buyer left. Version 3.1 accepts ₹1,525 on round three. The decision uses the current items, quantities, prices and prior bids. The buyer's private budget and deadline are available only to the evaluator.
