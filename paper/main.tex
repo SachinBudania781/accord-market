@@ -31,6 +31,7 @@ The score measures realized profit as a share of the profit available from selli
 The ceiling is calculated separately for each case. An offline evaluator knows the buyer's private limit, checks which quantities and prices comply with store policy, and chooses the most profitable eligible basket under the buyer's rounding rules. It assumes perfect timing. Bidglass sees only the negotiation as it happens.
 
 \newpage
+\enlargethispage{42pt}
 \section{Benchmark results}
 
 The official public benchmark contains 210 negotiations. The held-out evaluation contains 3,120 negotiations on three additional seeds, spread across four suites and fourteen scripted buyer types. Bidglass used the same decision policy across these evaluations. Table~\ref{tab:scores} gives the score and ceiling on each set.
@@ -38,6 +39,7 @@ The official public benchmark contains 210 negotiations. The held-out evaluation
 \begin{table}[H]
 \centering
 \begin{minipage}{\linewidth}
+\renewcommand{\arraystretch}{1.3}
 \caption{Bidglass performance on the official public benchmark and held-out negotiations.\label{tab:scores}}
 \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrr@{}}
 \toprule
@@ -58,7 +60,27 @@ On the official public benchmark, Bidglass earned about 99.0\% of the available 
 
 The smallest suite-level gap is 0.65 points for the held-out public buyer scenarios. The randomized buying-window suite has the largest gap at 3.79 points. That suite includes buyers whose willingness to pay changes as their windows progress and buyers whose bids reveal little about the budgets they have available. In both cases, the seller must decide how much to ask while the buyer can still leave.
 
-Only four held-out negotiations ended without a sale when the ceiling indicated that a profitable deal was possible. Those cases account for 0.09 points of the 1.67-point overall gap. The remaining 1.58 points arose on completed deals, where the ceiling allows a better price, a more profitable basket, or better timing.
+\section{Where the total gap comes from}
+
+Of the 2,422 held-out cases with a positive ceiling, Bidglass closed 2,418. The four misses account for just 0.09 points of the 1.67-point overall gap. The remaining gap arose on completed deals, where the evaluator can identify a higher price or a more profitable basket with advance knowledge of the buyer's limit.
+
+\begin{table}[H]
+\centering
+\begin{minipage}{\linewidth}
+\renewcommand{\arraystretch}{1.3}
+\caption{Contribution to the held-out score gap by negotiation outcome.\label{tab:outcomes}}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rr@{}}
+\toprule
+Outcome & Cases & Contribution (points)\\
+\midrule
+\OutcomeRows
+\botrule
+\end{tabular*}
+\begin{tablenotes}
+\item Each contribution is the sum of the case gaps in that row divided by all 3,120 held-out negotiations. The contributions add up to the overall gap in Table~\ref{tab:scores}.
+\end{tablenotes}
+\end{minipage}
+\end{table}
 
 \newpage
 \section{Where Bidglass gives up profit}
@@ -72,6 +94,8 @@ Figure~\ref{fig:gaps} shows the score gap for each held-out buyer type. The high
 \end{figure}
 
 Private-window buyers can leave before the seller finds a price they will take. Shaded buyers can keep bidding below their spending limits, so a visible bid gives limited information about what they would pay. Variable-window buyers raise their bids at different rates and can leave on different turns. A lower quote can secure a sale and still leave profit available at a higher price.
+
+Together, those three types account for 68.3\% of the total holdout gap across 930 of the 3,120 cases. For nine of the fourteen types, the average gap is less than one point. The chart compares each type with its own ceiling, since the maximum available profit varies with the baskets and budgets it faces.
 
 The evaluation used scripted buyers on a fixed catalogue. The hidden competition leaderboard and human shoppers remain outside the evaluated population. The implementation and case-level evidence are available in the \href{https://github.com/SachinBudania781/accord-market}{Bidglass repository}.
 
