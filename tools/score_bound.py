@@ -28,15 +28,15 @@ def optimistic_value(scenario, store, policy, mode='public'):
             top += qty * p['price']
             cost += qty * p['cost']
             floor += qty * legal
-            # Public buyers can round up. Stress buyers round their bids down.
+            # Public and erratic buyers can round up. Stress buyers round their bids down.
             rounded_max = max(10, 10 * math.floor(limit * p['price'] / 10 + .5 + 1e-9))
             bid_possible &= min(p['price'], rounded_max) >= legal - 1e-8
             rounded_bid += qty * min(p['price'], rounded_max)
-        allowance = 1.000001 if mode == 'public' else 1e-8
+        allowance = 1.000001 if mode in ('public', 'erratic') else 1e-8
         cap = min(top, limit * top + allowance)
         if cap >= floor - 1e-8:
             best_profit = max(best_profit, cap - cost)
-        if mode == 'public' and bid_possible:
+        if mode in ('public', 'erratic') and bid_possible:
             best_profit = max(best_profit, rounded_bid - cost)
     return best_profit / potential
 
@@ -46,7 +46,7 @@ def main():
     parser.add_argument('--kit', type=Path, required=True)
     parser.add_argument('--seeds', type=int, nargs='+', default=[0])
     parser.add_argument('--count', type=int, default=210)
-    parser.add_argument('--mode', choices=('public', 'stress', 'transfer', 'unseen'), default='public')
+    parser.add_argument('--mode', choices=('public', 'stress', 'transfer', 'unseen', 'erratic'), default='public')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     sys.path.insert(0, str(args.kit.resolve()))
@@ -58,6 +58,8 @@ def main():
         from transfer_buyers import BUYERS as opponents
     elif args.mode == 'unseen':
         from unseen_buyers import BUYERS as opponents
+    elif args.mode == 'erratic':
+        from erratic_buyers import BUYERS as opponents
     else:
         opponents = buyers.BUYERS
     store, policy = harness.load_store(), harness.load_policy()

@@ -1,0 +1,2 @@
+erratic holdout: 720 negotiations, 4114 seller turns, all decisions identical
+total: 720 negotiations

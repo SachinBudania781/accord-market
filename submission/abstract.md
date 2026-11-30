@@ -20,13 +20,13 @@ In AgentX Challenge 2 a buyer agent requests a basket and the two sides exchange
 
 ## Build summary
 
-Bidglass is 901 lines of Python in four modules (Table 1) using only the standard library. Every outgoing quote and acceptance passes a policy check of product, stock, requested quantity, list price and floor before it can bind, and seller messages are fixed templates that state no prices, stock levels or deadlines. The repository adds 16 unit tests, eleven extra scripted buyer types, the ceiling calculator, an agent card and a web replay of real negotiations.
+Bidglass is 975 lines of Python in four modules (Table 1) using only the standard library. Every outgoing quote and acceptance passes a policy check of product, stock, requested quantity, list price and floor before it can bind, and seller messages are fixed templates that state no prices, stock levels or deadlines. The repository adds 22 unit tests, nineteen extra scripted buyer types, the ceiling calculator, an agent card and a web replay of real negotiations.
 
 **Table 1.** Seller modules.
 
 | Module | Role | Lines |
 | --- | --- | ---: |
-| `seller.py` | Basket, policy check, audit log | 324 |
+| `seller.py` | Basket, policy check, audit log | 398 |
 | `forecast.py` | Buyer limit forecast | 183 |
 | `planner.py` | Accept, counter or walk away | 152 |
 | `bid_trend.py` | Step and short-window detection | 242 |
@@ -38,7 +38,7 @@ Bidglass is 901 lines of Python in four modules (Table 1) using only the standar
 | Evaluation | Cases | Score | Ceiling | Share |
 | --- | ---: | ---: | ---: | ---: |
 | *Organizer's default run* |  |  |  |  |
-| Bidglass 3.1 | 210 | 59.40 | 59.98 | 99.0% |
+| Bidglass | 210 | 59.40 | 59.98 | 99.0% |
 | Kit example seller | 210 | 48.49 | 59.98 | 80.8% |
 | *Held-out seeds* |  |  |  |  |
 | Public buyer scenarios | 630 | 57.59 | 58.24 | 98.9% |
@@ -70,4 +70,4 @@ Bidglass runs on CPU alone, with no GPU, model or network calls (Table 3).
 
 ## Limitations
 
-All buyers tested here are scripted, and the hidden leaderboard's LLM buyers may bid differently. Ignoring buyer text also leaves honest verbal information unused.
+All buyers tested here are scripted, and the hidden leaderboard uses LLM buyers. Against eight LLM-style scripted buyers (erratic or falling bids, broken counters, random walk-outs), an off-model guard raises Bidglass from 24.6 to 32.7 (ceiling 60.1) without changing any result above; buyers that bid normally but leave early remain its weakest case. Ignoring buyer text also leaves honest verbal information unused, though any binding change must still arrive as priced lines.

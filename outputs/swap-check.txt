@@ -1,0 +1,2 @@
+example seller: score 3.23, deals 36 of 300, policy 0, truth 0, deadlocks 66
+Bidglass: score 46.21, deals 211 of 300, policy 0, truth 0, deadlocks 3

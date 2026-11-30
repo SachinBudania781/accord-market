@@ -1,0 +1,10 @@
+public: guard fired in 0 of 3360 negotiations
+stress: guard fired in 0 of 3360 negotiations
+transfer: guard fired in 0 of 3360 negotiations
+unseen: guard fired in 0 of 3360 negotiations
+erratic: guard fired in 1542 of 3360 negotiations
+  backslider      falling_bid      349 of 432
+  basket_shifter  basket_shrunk    174 of 416
+  jumpy           falling_bid      339 of 432
+  low_anchor      very_low_anchor  386 of 416
+  sloppy          no_priced_bid    294 of 416

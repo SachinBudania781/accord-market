@@ -61,6 +61,14 @@ values = {
     "CodeLines": f"{lines:,}",
     "MeanTurnMs": f"{ours['mean_ms']:.1f}",
 }
+llm = ROOT / "evidence" / "llm-style"
+llm_old, llm_new = (json.loads((llm / f"erratic-v{v}.json").read_text(encoding="utf-8"))["runs"] for v in ("3.1", "3.2"))
+llm_bound = json.loads((llm / "erratic-ceiling.json").read_text(encoding="utf-8"))["runs"]
+assert all(r["accord"]["policy"] == r["accord"]["truth"] == 0 for r in llm_new)
+values["LlmOld"] = f"{sum(r['accord']['score'] for r in llm_old) / len(llm_old):.1f}"
+values["LlmNew"] = f"{sum(r['accord']['score'] for r in llm_new) / len(llm_new):.1f}"
+values["LlmCeiling"] = f"{sum(r['upper_bound'] for r in llm_bound) / len(llm_bound):.1f}"
+values["LlmCases"] = f"{sum(r['accord']['n'] for r in llm_new):,}"
 for module, name in (("seller.py", "Seller"), ("forecast.py", "Forecast"), ("planner.py", "Planner"), ("bid_trend.py", "Trend")):
     values[name + "Lines"] = str(len((ROOT / module).read_text(encoding="utf-8").splitlines()))
 
@@ -71,7 +79,7 @@ def row(label, n, score, ceiling, violations, deadlocks):
 
 rows = [
     r"\multicolumn{5}{@{}l}{\textit{Organizer's default run}}\\",
-    row("Bidglass 3.1", 210, ours["score"], default["ceiling"], ours["policy"] + ours["truth"], ours["deadlocks"]),
+    row("Bidglass", 210, ours["score"], default["ceiling"], ours["policy"] + ours["truth"], ours["deadlocks"]),
     row("Kit example seller", 210, base["score"], default["ceiling"], base["policy"] + base["truth"], base["deadlocks"]),
     r"\midrule",
     r"\multicolumn{5}{@{}l}{\textit{Held-out seeds}}\\",

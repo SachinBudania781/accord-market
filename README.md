@@ -8,7 +8,7 @@ Bidglass, by Sachin Budania and Karthik Patni (IIT Bombay), is a store's selling
 
 | Evaluation | Cases | Score | Ceiling | Policy / truth violations | Deadlocks |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Organizer's default run, Bidglass 3.1 | 210 | **59.40** | 59.98 | 0 / 0 | 0 |
+| Organizer's default run, Bidglass 3.2 | 210 | **59.40** | 59.98 | 0 / 0 | 0 |
 | Organizer's default run, kit example seller | 210 | 48.49 | 59.98 | 0 / 0 | 21 |
 | Held-out: public buyer scenarios | 630 | 57.59 | 58.24 | 0 / 0 | 0 |
 | Held-out: independent stress buyers | 1,050 | 62.35 | 63.45 | 0 / 0 | 0 |
@@ -16,7 +16,7 @@ Bidglass, by Sachin Budania and Karthik Patni (IIT Bombay), is a store's selling
 | Held-out: randomized buying windows | 720 | 58.45 | 62.24 | 0 / 0 | 0 |
 | **All held-out cases** | **3,120** | **60.17** | 61.84 | 0 / 0 | 0 |
 
-Scores are the organizer's metric: profit on the deal divided by the list-price profit of the requested, stock-capped basket, times 100, minus penalties. The ceiling is the mean best score any seller could reach knowing each buyer's private limit in advance, with perfect timing ([`tools/score_bound.py`](tools/score_bound.py)). The held-out seeds (734087, 891019, 967919) were run after the last change to the seller and cover fourteen buyer types: the kit's three bots and eleven we wrote. The organizer's hidden leaderboard uses LLM buyers, which we have not tested against.
+Scores are the organizer's metric: profit on the deal divided by the list-price profit of the requested, stock-capped basket, times 100, minus penalties. The ceiling is the mean best score any seller could reach knowing each buyer's private limit in advance, with perfect timing ([`tools/score_bound.py`](tools/score_bound.py)). The held-out seeds (734087, 891019, 967919) cover fourteen buyer types: the kit's three bots and eleven we wrote. Version 3.2 makes exactly the same decisions as 3.1 in every case in this table, so the 3.1 results stand. The organizer's hidden leaderboard uses LLM buyers; [LLM-style buyers](#llm-style-buyers) below shows how Bidglass does against scripted stand-ins for them.
 
 On the default run Bidglass closed all 162 negotiations where a compliant deal existed and kept 77% of list-price profit on its deals (the example seller: 67%). The full log from the unchanged `evaluate.py --log` is in [`outputs/`](outputs).
 
@@ -25,18 +25,62 @@ On the default run Bidglass closed all 162 negotiations where a compliant deal e
 1. **Check whether the bid can bind.** Every line must be a requested item, in stock, in the requested quantity, priced between the policy floor and list price.
 2. **Weigh taking it against countering.** Bid sizes, timing and rejected quotes give a range for the buyer's private limit. Bidglass compares the profit available now with each possible counter, discounted by the chance the buyer leaves first.
 3. **Send legal terms only.** It accepts a legal bid that jumps and then repeats, offers a smaller basket when the full one is out of reach, and walks away before round 10 when no legal deal exists.
+4. **Switch to a safe pace when the buyer is off-model.** If the buyer does something none of its fitted buyer models do, Bidglass keeps its forecast but must lower its price steadily and takes any legal bid in round 10 (new in 3.2).
 
 Buyer text never enters the decision. With every buyer message replaced by neutral text and its lines reversed, all 19,635 seller decisions across 3,330 negotiations stay identical ([`outputs/neutral-text-check.txt`](outputs/neutral-text-check.txt)). Seller messages are fixed templates. See the [architecture note](submission/architecture.md) for detail.
+
+## LLM-style buyers
+
+The hidden leaderboard uses LLM buyers, which cannot be run locally. So we wrote eight scripted buyers that copy what LLM buyers tend to do ([`tools/erratic_buyers.py`](tools/erratic_buyers.py)): bids that jump around, bids that rise and then fall back, a long stall and then a final jump, a basket that shrinks mid-way, broken or text-only counters, random walk-outs, walking out when the seller does not move, and very low openings. Each keeps a hard private limit and has an unknown buying window of 5 to 10 rounds. They are stand-ins, not real LLMs.
+
+The first run found a real weakness. Bidglass 3.1 is patient: it learns from bids and keeps its price up while it does. Against these buyers it scored 24.55, below the kit's example seller, because buyers left before it moved.
+
+Version 3.2 adds an **off-model guard**. It watches four structured signs that none of the fourteen fitted buyer types ever show: a counter with no priced lines, a line or unit dropped by the buyer, an opening below a third of list price, and a bid more than 6 points of list price below the buyer's best earlier bid. Once a sign appears, each quote must close at least 65% of the gap to the higher of the policy floor and the buyer's best bid, and round 10 takes any legal bid instead of walking away. A new structured request, such as a swap to another product, now replaces the basket instead of being ignored.
+
+Held-out seeds 734087, 891019 and 967919, 720 negotiations, 550 of them with a legal deal possible:
+
+| Seller | Score | Ceiling | Deals | Policy / truth violations | Deadlocks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Kit example seller | 43.38 | 60.05 | 473 | 0 / 0 | 21 |
+| Bidglass 3.1 | 24.55 | 60.05 | 247 | 0 / 0 | 11 |
+| **Bidglass 3.2** | **32.71** | 60.05 | 359 | 0 / 0 | 4 |
+| Bidglass 3.2 with `MIN_STEP = 0.01` (off by default) | 37.30 | 60.05 | 404 | 0 / 0 | 4 |
+
+| Buyer type | What it does | Example seller | Bidglass 3.1 | Bidglass 3.2 | Ceiling |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Jumpy | Each bid is a random point between its opening and its limit | 48.02 | 28.70 | **44.05** | 62.06 |
+| Backslider | Rises for three rounds, then bids lower again | 28.55 | 5.96 | **21.21** | 57.84 |
+| Staller | Repeats its opening bid, then jumps to its limit just before leaving | 50.15 | 49.24 | **49.24** | 58.89 |
+| Basket shifter | Drops a line or a unit part-way through | 46.21 | 31.36 | **40.20** | 59.24 |
+| Sloppy | Often sends empty, unpriced, over-stock or text-only counters | 44.21 | 29.55 | **41.79** | 55.45 |
+| Impatient | May walk out at random in any round after the second | 37.66 | 12.83 | **12.83** | 63.91 |
+| Frustrated | Walks out if the price has not fallen 1% over three offers | 41.07 | 2.52 | **2.52** | 57.41 |
+| Low anchor | Opens at 10–25% of list price and concedes late | 51.14 | 36.27 | **49.86** | 65.62 |
+
+The guard never fired in 13,440 negotiations with the fourteen earlier buyer types (four suites, 16 seeds each), and the 3,330 negotiations behind the results table replay with identical transcripts. With these eight buyers it fired in 1,542 of 3,360 negotiations ([`outputs/guard-fires.txt`](outputs/guard-fires.txt)). Buyer text still never matters: with every message's text replaced, all 4,114 seller decisions in these 720 negotiations stay the same ([`outputs/neutral-text-check-erratic.txt`](outputs/neutral-text-check-erratic.txt)).
+
+**What is still weak.** Impatient and frustrated buyers bid like the fitted buyers until they leave, so the guard cannot see them, and Bidglass's patience costs it those sales. The kit's example seller, which drops its price every round, does better on them, and on this suite overall. One setting in `seller.py`, `MIN_STEP = 0.01`, makes every new offer at least 1% below the last. It lifts frustrated buyers from 2.52 to 31.28 and the suite to 37.30, but lowers the default run from 59.40 to 58.09, so it is off in this release. It is the first change we will test for the final round.
+
+**Swaps.** When a buyer swaps one product for a similar one by sending a new request mid-way ([`tools/swap_check.py`](tools/swap_check.py), 300 negotiations), Bidglass 3.1 closed 12 deals and 3.2 closes 211 (score 46.21; the example seller closes 36). Evidence for this section is in [`evidence/llm-style/`](evidence/llm-style).
+
+## Why Bidglass ignores buyer text
+
+A fair question is what happens when a buyer asks in words for a substitute, a bulk deal or a hard limit.
+
+- **Only structured lines bind.** In the organizer's harness a deal is the priced lines of an offer or bid. Words cannot create, change or cancel one, so anything a buyer really wants must reach the item lines, and Bidglass reads every line.
+- **What it handles from structure.** A smaller basket or fewer units (it offers and accepts any legal part of the basket), a swap or a larger order sent as a new request (new in 3.2), a budget shown by bids that stop rising, and stock limits.
+- **What it gives up.** A price that appears only in words, such as "I can stretch to ₹4,000" with no matching bid. It cannot be checked, and it is exactly what the manipulator fakes. Reading it would let any buyer talk the price down. Ignoring it costs at most a round, because a buyer who means it can bid it.
+- **Evidence.** With all buyer text replaced by neutral text, all 19,635 seller decisions in 3,330 negotiations stay identical, plus all 4,114 in the LLM-style set. Bidglass has had no truthfulness violation in any test, and against the lying manipulator it reaches 99.1% of the ceiling on the held-out seeds.
 
 ## Repository
 
 | Path | Contents |
 | --- | --- |
-| `seller.py`, `forecast.py`, `planner.py`, `bid_trend.py` | The seller (901 lines, Python standard library only) |
-| `tests/` | 16 unit tests |
-| `outputs/` | Default-run summary, full transcripts and the neutral-text check |
-| `evidence/` | Held-out case records and paired v3.0/v3.1 comparison; `evidence/v3.0/` keeps the earlier release's runs |
-| `tools/` | Extra buyer bots, ceiling calculator, evaluation and audit scripts, site data builder |
+| `seller.py`, `forecast.py`, `planner.py`, `bid_trend.py` | The seller (975 lines, Python standard library only) |
+| `tests/` | 22 unit tests |
+| `outputs/` | Default-run summary and transcripts, neutral-text checks, LLM-style results, guard and swap checks |
+| `evidence/` | Held-out case records and paired v3.0/v3.1 comparison; `evidence/llm-style/` has the LLM-style runs; `evidence/v3.0/` keeps the earlier release's runs |
+| `tools/` | Extra buyer bots (including the LLM-style set), ceiling calculator, evaluation and audit scripts, site data builder |
 | `docs/` | The replay site (GitHub Pages) |
 | `paper/` | Abstract in LaTeX (Oxford University Press template) |
 | `submission/` | Architecture note, Markdown abstract, demo script |
@@ -49,6 +93,11 @@ Use Python 3.9 or later. Download the organizer's starter kit (`ps2-selling-to-m
 python -m unittest discover -s tests -v
 python /path/to/kit/evaluate.py --seller seller.py --log outputs/default-run-transcripts.jsonl
 python tools/neutral_text_check.py --kit /path/to/kit
+python tools/evaluate_accord.py --kit /path/to/kit --mode erratic --seeds 734087 891019 967919 --count 240 --audit-bound
+python tools/score_bound.py --kit /path/to/kit --mode erratic --seeds 734087 891019 967919 --count 240
+python tools/guard_fires.py --kit /path/to/kit
+python tools/swap_check.py --kit /path/to/kit
+python tools/replay_compare.py --kit /path/to/kit --old /path/to/v3.1/seller.py
 python tools/build_site_data.py --kit /path/to/kit      # rebuilds docs/site-data.js
 python paper/build_exhibits.py                          # rebuilds paper/results.tex
 ```
@@ -61,14 +110,15 @@ Create one `Seller(store, policy)` per conversation, call `start(negotiation_id)
 
 ## Version history
 
-Four versions were released, all on 28 and 29 November 2026. Every score below comes from the organizer's unchanged scoring code, and every table is recomputed from the evidence files linked under it. A higher score means more profit kept; the ceiling is the best score possible with each buyer's private limit known in advance.
+Five versions were released, from 28 to 30 November 2026. Every score below comes from the organizer's unchanged scoring code, and every table is recomputed from the evidence files linked under it. A higher score means more profit kept; the ceiling is the best score possible with each buyer's private limit known in advance.
 
 | Version | Released | Main change | Default-run score | Seller code | Unit tests | Buyer types tested | Download |
 | --- | --- | --- | ---: | --- | ---: | ---: | --- |
 | Accord 1.0 | 28 Nov 2026 | First seller: prices only from structured bids, forecasts the buyer's limit, plans a price ladder and checks every binding term | 57.62 | 3 modules, 472 lines | 5 | 8 | [v1.0.0](https://github.com/SachinBudania781/accord-market/releases/tag/v1.0.0) |
 | Accord 2.0 | 28 Nov 2026 | Better timing near a buyer's likely exit; adds the ceiling calculator and fresh-seed tests | 59.35 | 3 modules, 497 lines | 9 | 8 | [v2.0.0](https://github.com/SachinBudania781/accord-market/releases/tag/v2.0.0) |
 | Accord 3.0 | 28 Nov 2026 | Deadline pricing in a new module, `bid_trend.py`; six new buyer types and separate validation and holdout seeds | 59.52 | 4 modules, 760 lines | 11 | 14 | [v3.0.0](https://github.com/SachinBudania781/accord-market/releases/tag/v3.0.0) |
-| **Bidglass 3.1** | 29 Nov 2026 | Accepts a legal bid that jumps and repeats; offers an affordable smaller basket sooner; tests a lower price when a buying window looks short | **59.40** | 4 modules, 901 lines | 16 | 14 | [v3.1.0](https://github.com/SachinBudania781/accord-market/releases/tag/v3.1.0) |
+| Bidglass 3.1 | 29 Nov 2026 | Accepts a legal bid that jumps and repeats; offers an affordable smaller basket sooner; tests a lower price when a buying window looks short | 59.40 | 4 modules, 901 lines | 16 | 14 | [v3.1.0](https://github.com/SachinBudania781/accord-market/releases/tag/v3.1.0) |
+| **Bidglass 3.2** | 30 Nov 2026 | Off-model guard for LLM-style buyers; a new mid-way request replaces the basket | **59.40** | 4 modules, 975 lines | 22 | 22 | This repository |
 
 On the same 210-case default run, the kit's example seller scores 48.49 and the ceiling is 59.98. Version 3.1 scores 0.12 below 3.0 there: it closes the same 162 deals, but 13 of them at a lower price because it concedes earlier. In return it recovers sales that 3.0 lost, shown under Bidglass 3.1 below.
 
@@ -188,5 +238,18 @@ Final holdout by buyer type:
 | Private window | Randomized buying windows | 360 | 59.09 | **59.34** | 63.65 | 93.2% |
 
 Evidence: [`evidence/repair-comparison.json`](evidence/repair-comparison.json) (every set, arm and buyer type) and [`evidence/repair-pairs.csv`](evidence/repair-pairs.csv) (every negotiation, both versions). The default-run log for 3.1 is in [`outputs/`](outputs).
+
+### Bidglass 3.2
+
+Version 3.2 was built after testing against eight LLM-style buyers ([LLM-style buyers](#llm-style-buyers)). It adds the off-model guard and lets a new structured request replace the basket. The guard is designed never to fire on the fourteen earlier buyer types, and it did not in 13,440 negotiations. Replaying the 3,330 negotiations behind the default run and the held-out table with both versions gives identical transcripts, so those results (59.40 and 60.17) are unchanged.
+
+| Test set | Negotiations | Kit example seller | Bidglass 3.1 | Bidglass 3.2 | Ceiling |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Default run (seed 0) | 210 | 48.49 | 59.40 | **59.40** | 59.98 |
+| Held-out, fourteen earlier buyer types | 3,120 | – | 60.17 | **60.17** | 61.84 |
+| LLM-style buyers, held-out seeds | 720 | 43.38 | 24.55 | **32.71** | 60.05 |
+| Mid-way swap check | 300 | 3.23 | −1.08 | **46.21** | – |
+
+No version had a policy or truthfulness violation in any of these runs. Evidence: [`evidence/llm-style/`](evidence/llm-style), [`outputs/replay-3.1-vs-3.2.txt`](outputs/replay-3.1-vs-3.2.txt) and [`outputs/guard-fires.txt`](outputs/guard-fires.txt).
 
 Earlier releases, their abstracts and demo videos are on the [releases page](https://github.com/SachinBudania781/accord-market/releases).

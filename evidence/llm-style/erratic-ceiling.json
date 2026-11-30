@@ -1,0 +1,54 @@
+{
+  "suite": "erratic",
+  "method": "Private reservation oracle over all legal sub-baskets; buyer-specific rounding and acceptance allowance; zero penalties",
+  "runs": [
+    {
+      "seed": 734087,
+      "count": 240,
+      "upper_bound": 60.714915046736486,
+      "zero_profit_cases": 55,
+      "by_buyer": {
+        "jumpy": 67.70748030624083,
+        "backslider": 66.04830037703823,
+        "staller": 62.75034319158603,
+        "basket_shifter": 57.928434369536575,
+        "sloppy": 47.593762818103464,
+        "impatient": 64.69975276249379,
+        "frustrated": 52.70167152702844,
+        "low_anchor": 66.28957502186458
+      }
+    },
+    {
+      "seed": 891019,
+      "count": 240,
+      "upper_bound": 57.549507056757086,
+      "zero_profit_cases": 62,
+      "by_buyer": {
+        "jumpy": 50.10672735981663,
+        "backslider": 57.011251601084126,
+        "staller": 60.52086718852874,
+        "basket_shifter": 53.96061497111558,
+        "sloppy": 48.36866600098617,
+        "impatient": 61.60342576227561,
+        "frustrated": 60.87315647146809,
+        "low_anchor": 67.95134709878175
+      }
+    },
+    {
+      "seed": 967919,
+      "count": 240,
+      "upper_bound": 61.89323925966727,
+      "zero_profit_cases": 51,
+      "by_buyer": {
+        "jumpy": 68.37306566711322,
+        "backslider": 50.468412174629215,
+        "staller": 53.38883916602326,
+        "basket_shifter": 65.81951027620487,
+        "sloppy": 70.38526224477192,
+        "impatient": 65.41953438432186,
+        "frustrated": 58.658809512752974,
+        "low_anchor": 62.63248065152081
+      }
+    }
+  ]
+}

@@ -18,7 +18,7 @@ def main():
     parser.add_argument("--kit", type=Path, required=True, help="extracted organizer kit directory")
     parser.add_argument("--output", type=Path, default=ROOT / "outputs")
     parser.add_argument("--seller-directory", type=Path, default=ROOT, help="seller source directory for comparing releases")
-    parser.add_argument("--mode", choices=("public", "stress", "transfer", "unseen"), default="public")
+    parser.add_argument("--mode", choices=("public", "stress", "transfer", "unseen", "erratic"), default="public")
     parser.add_argument("--audit-bound", action="store_true", help="Check every recorded seller score against the offline oracle")
     parser.add_argument("--seeds", type=int, nargs="+", default=[0])
     parser.add_argument("--count", type=int, default=210)
@@ -33,6 +33,7 @@ def main():
     import stress_buyers
     import transfer_buyers
     import unseen_buyers
+    import erratic_buyers
     from score_bound import optimistic_value
 
     if not options.kit.joinpath("evaluate.py").is_file():
@@ -45,7 +46,8 @@ def main():
 
     store, policy = harness.load_store(), harness.load_policy()
     opponents = {"public": buyers.BUYERS, "stress": stress_buyers.BUYERS, "transfer": transfer_buyers.BUYERS,
-                 "unseen": unseen_buyers.BUYERS}[options.mode]
+                 "unseen": unseen_buyers.BUYERS,
+                 "erratic": erratic_buyers.BUYERS}[options.mode]
     options.output.mkdir(exist_ok=True, parents=True)
     runs = []
     for seed in options.seeds:

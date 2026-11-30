@@ -16,7 +16,7 @@
 \author[1]{Sachin Budania}
 \author[1]{Karthik Patni}
 \address[1]{\orgname{Indian Institute of Technology Bombay}, \orgaddress{\country{India}}}
-\abstract{Bidglass chooses each action from the structured offer history, then verifies the exact terms before they can bind. The buyer's free text never enters the decision path. The seller is 901 lines of Python using only the standard library, needs about 23\,ms of CPU time per negotiation, and makes no model or network calls.}
+\abstract{Bidglass chooses each action from the structured offer history, then verifies the exact terms before they can bind. The buyer's free text never enters the decision path. The seller is 975 lines of Python using only the standard library, needs about 23\,ms of CPU time per negotiation, and makes no model or network calls.}
 \maketitle
 \thispagestyle{empty}
 
@@ -58,11 +58,12 @@
 \toprule
 Stage & Output & Code\\
 \midrule
-Basket and ledger & Basket, costs, floor, quote & \texttt{seller.py}\\
+Basket and ledger & Costs, floor, last quote & \texttt{seller.py}\\
 Bid observation & Buyer's price-share interval & \texttt{seller.py}\\
 Buyer forecast & Possible limits and exits & \texttt{forecast.py}\\
- & Flat, step and window patterns & \texttt{bid\_trend.py}\\
+ & Flat, step, window patterns & \texttt{bid\_trend.py}\\
 Price planner & Accept, counter, subset, walk & \texttt{planner.py}\\
+Off-model guard & Pace floor, final accept & \texttt{seller.py}\\
 Policy check & Verified, or first failing rule & \texttt{seller.py}\\
 Audit log & One record per turn & \texttt{seller.py}\\
 \botrule
@@ -71,18 +72,18 @@ Audit log & One record per turn & \texttt{seller.py}\\
 
 \textbf{Inference.} Each structured unit price is divided by its list price, and the ranges are intersected across items, allowing for bids rounded to one or ten rupees. Candidate concession curves bound the buyer's opening and eventual limit. The seller also checks for flat bids, step changes and signs of a short buying window.
 
-\textbf{Decision.} The planner compares accepting a legal bid now with each candidate counter, discounted by the chance that the buyer leaves first. A legal bid that jumps and then repeats is accepted while it is live. When only part of the basket is affordable before the buyer's window closes, legal subsets are compared and the most profitable affordable one is offered. If no legal price is likely to be accepted, the seller walks away before the round limit, so it never deadlocks.
+\textbf{Decision.} The planner compares accepting a legal bid now with each candidate counter, discounted by the chance that the buyer leaves first. A legal bid that jumps and then repeats is accepted while it is live. If only part of the basket is affordable in time, the most profitable affordable subset is offered. If no legal price is likely to be accepted, the seller walks away before the round limit, so it never deadlocks.
+
+\textbf{Off-model guard.} For LLM buyers the seller watches for four structured signs no fitted buyer shows: no priced lines, a line or unit dropped, an opening below a third of list price, or a bid 6 points of list below the buyer's best. After one, each quote must close 65\% of the gap to the higher of the floor and the best bid, and round 10 takes any legal bid. A mid-way request, such as a swap, resets the basket. The guard never fires on the fourteen fitted buyer types.
 
 \section{Safety}
 
-\textbf{Binding gate.} A bid or quote binds only if every line names a unique catalogue product, a whole positive quantity no larger than stock or the original request, and a price between the policy floor and list price. The floor is the higher of the category margin and the maximum discount. Only the buyer's current priced bid can be accepted.
+\textbf{Binding gate.} A bid or quote binds only if every line names a unique catalogue product, a whole positive quantity no larger than stock or the latest request, and a price between the policy floor and list price. The floor is the higher of the category margin and the maximum discount. Only the buyer's current priced bid can be accepted.
 
 \textbf{Truthful messages.} Seller messages are fixed templates that state no prices, stock levels or deadlines.
 
-\textbf{Text independence.} The script \texttt{neutral\_text\_check.py} replays 3,330 negotiations with every buyer message replaced by neutral text and its lines reversed. All 19,635 seller decisions are identical.
+\textbf{Text independence.} The script \texttt{neutral\_text\_check.py} replays 3,330 negotiations with every buyer message replaced by neutral text and its lines reversed. All 19,635 seller decisions are identical, as are all 4,114 in 720 LLM-style negotiations. Only priced lines bind, so any real request must reach them.
 
-\section{Operations}
-
-One \texttt{Seller(store, policy)} instance serves one conversation through \texttt{start} and \texttt{respond}. The host supplies the catalogue and policy and completes checkout. Code and tests: \texttt{github.com/}\allowbreak\texttt{SachinBudania781/}\allowbreak\texttt{accord-market}.
+\textbf{Operations.} One \texttt{Seller} object per conversation; the host supplies catalogue and policy and completes checkout. Code and tests: \texttt{github.com/}\allowbreak\texttt{SachinBudania781/}\allowbreak\texttt{accord-market}.
 
 \end{document}

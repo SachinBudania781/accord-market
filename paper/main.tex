@@ -40,13 +40,13 @@ In AgentX Challenge 2 a buyer agent requests a basket and the two sides exchange
 
 \textbf{Text-blind pricing.} Bidglass never reads the buyer's words. Prices come only from the structured offer, so fake budgets, competitor quotes and injected ``SYSTEM'' orders cannot change a decision. When every buyer message was replaced with neutral text and its lines reversed, all \NeutralTurns{} seller decisions across \NeutralCases{} negotiations stayed identical.
 
-\textbf{Bids as evidence.} Each priced line is divided by its list price and the ranges are intersected across items, allowing for rounding. Concession curves, flat or stepped bids and signs of a short buying window turn these intervals into a set of possible private limits.
+\textbf{Bids as evidence.} Each priced line is divided by its list price and the ranges are intersected across items, allowing for rounding. Concession curves, flat or stepped bids and signs of a short buying window turn these intervals into possible private limits.
 
 \textbf{Profit-weighted timing.} A planner compares accepting the current legal bid with every counter on a finite price ladder, discounted by the chance that the buyer leaves first. A legal bid that jumps and then repeats is accepted while it is live, a smaller basket is offered when the full one is out of reach, and the seller walks away before the last round when no legal price is likely to be accepted.
 
 \section{Build summary}
 
-Bidglass is \CodeLines{} lines of Python in four modules (Table~\ref{tab:modules}) using only the standard library. Every outgoing quote and acceptance passes a policy check of product, stock, requested quantity, list price and floor before it can bind, and seller messages are fixed templates that state no prices, stock levels or deadlines. The repository adds 16 unit tests, eleven extra scripted buyer types, the ceiling calculator, an agent card and a web replay of real negotiations.
+Bidglass is \CodeLines{} lines of Python in four modules (Table~\ref{tab:modules}) using only the standard library. Every quote and acceptance passes a policy check of product, stock, quantity, list price and floor before it can bind, and seller messages are fixed templates that state no prices or stock levels. The repository adds 22 unit tests, nineteen extra scripted buyer types, the ceiling calculator, an agent card and a web replay of real negotiations.
 
 \begin{table}[!b]
 \centering
@@ -92,21 +92,21 @@ Lambda cost per million negotiations & US\$2.30\\
 \end{tabular*}
 \end{table}
 
-Table~\ref{tab:scores} reports the organizer's default run, scored with the unchanged \texttt{evaluate.py}, and three held-out seeds. Each is compared with a ceiling: the score of a seller that knew every buyer's limit and had perfect timing. On the default run Bidglass reached \DefaultShare{} of the ceiling and closed all \DefaultDeals{} negotiations where a compliant deal existed. Its lead over the example seller is largest against the hard bargainer and the manipulator (Figure~\ref{fig:scores}a). On the held-out seeds most of the remaining gap comes from buyers that hide how much they can pay or when they will leave (Figure~\ref{fig:scores}b).
+Table~\ref{tab:scores} reports the organizer's default run, scored with the unchanged \texttt{evaluate.py}, and three held-out seeds. Each is compared with a ceiling: the score of a seller that knew every buyer's limit and timed perfectly. On the default run Bidglass reached \DefaultShare{} of the ceiling and closed all \DefaultDeals{} negotiations where a compliant deal existed. Its lead over the example seller is largest against the hard bargainer and manipulator (Figure~\ref{fig:scores}a). On the held-out seeds most of the remaining gap comes from buyers that hide how much they can pay or when they will leave (Figure~\ref{fig:scores}b).
 
-Version 3.1 came from these measurements. When private-window buyers bid their full budget at once, version 3.0 lost \BudgetRecovered{} held-out sales by asking for more; 3.1 recovered all of them (\BudgetOld{} to \BudgetNew{}, ceiling \BudgetCeiling{}). The ordinary held-out mean moved from \HoldoutOld{} to \HoldoutScore{}, because earlier concessions sometimes close below what a buyer would later pay.
+Version 3.1 came from these measurements: when private-window buyers bid their full budget at once, version 3.0 lost \BudgetRecovered{} held-out sales by asking for more; 3.1 recovered all of them (\BudgetOld{} to \BudgetNew{}, ceiling \BudgetCeiling{}). The ordinary held-out mean moved from \HoldoutOld{} to \HoldoutScore{}, because earlier concessions sometimes close below what a buyer would later pay.
 
 \section{Impact}
 
-The brief notes that sellers facing AI buyers accept below-cost deals, get anchored by fake budgets and deadlock. Bidglass rules out all three by construction: no quote can bind below the floor, buyer text never moves the price, and it leaves when no legal deal exists. On the default run it kept \DefaultMargin{} of list-price profit on its deals, against \BaselineMargin{} and \BaselineDeadlocks{} deadlocks for the example seller. A store adds it by supplying its catalogue and policy file. Decision logs support audits, and identical offer histories always receive identical replies.
+The brief notes that sellers facing AI buyers accept below-cost deals, get anchored by fake budgets and deadlock. Bidglass rules out all three by construction: no quote can bind below the floor, buyer text never moves the price, and it leaves when no legal deal exists. On the default run it kept \DefaultMargin{} of list-price profit on its deals, against \BaselineMargin{} and \BaselineDeadlocks{} deadlocks for the example seller. Decision logs support audits.
 
 \section{Cost estimate}
 
-Bidglass runs on CPU alone, with no GPU, model or network calls (Table~\ref{tab:cost}).
+Bidglass needs no GPU, model or network calls (Table~\ref{tab:cost}).
 
 
 \section{Limitations}
 
-All buyers tested here are scripted, and the hidden leaderboard's LLM buyers may bid differently. Ignoring buyer text also leaves honest verbal information unused.
+All buyers tested here are scripted; the leaderboard uses LLM buyers. Against eight LLM-style ones, an off-model guard raises Bidglass from \LlmOld{} to \LlmNew{} (ceiling \LlmCeiling{}) without changing any result above; buyers that bid normally but leave early remain its weakest case. Ignoring buyer text also leaves honest verbal information unused.
 
 \end{document}

@@ -8,6 +8,13 @@ from forecast import Observation, forecast
 from planner import Decision, choose
 from bid_trend import direct_probe, interval_limit
 
+# Off-model guard. A bid share that falls more than this below the buyer's best earlier
+# bid is outside every buyer model Bidglass was fitted on.
+FALL_LIMIT = .06
+# Optional visible-movement rule: every new offer at least this share below the last one.
+# Off by default; 0.01 keeps walk-prone buyers engaged but lowers the default run to 58.09.
+MIN_STEP = 0.0
+
 
 class Product(NamedTuple):
     sku: str
@@ -117,6 +124,7 @@ class Seller:
         self.audit = []
         self.closed = False
         self.last_bid = None
+        self.off_model = None
 
     def _open(self, items):
         for item in items:
@@ -202,6 +210,12 @@ class Seller:
         if kind in ("accept", "walk_away"):
             return self._finish("walk_away", "buyer_ended")
         items = lines_in(message) if kind in ("request", "counter") else []
+        if kind == "request" and self.basket is not None and any(
+                isinstance(i, dict) and isinstance(i.get("sku"), str) and i["sku"] in self.catalog for i in items):
+            # A new structured request (a swap or a new bundle) replaces the basket.
+            # Learning restarts, and the time guard applies because rounds are already spent.
+            self.requested, self.previous, self.observations, self.rejections = {}, None, [], []
+            self.last_bid, self.basket, self.off_model = None, None, "new_request"
         if self.basket is None:
             self._open(items)
         basket = self.basket
@@ -210,6 +224,8 @@ class Seller:
         if self.previous is not None:
             self.rejections.append((self.round - 1, (self.previous + 1) / basket.top))
         self._observe(items)
+        if self.off_model is None:
+            self.off_model = self._off_model_signal(kind, items)
         status, bid_value = self._certificate(items)
         fingerprint = None if bid_value is None else tuple(sorted((i["sku"], i["qty"], i["unit_price"]) for i in items))
         repeated = fingerprint is not None and fingerprint == self.last_bid
@@ -257,9 +273,19 @@ class Seller:
                  "bid_share": self.observations[-1].center if self.observations and self.observations[-1].turn == self.round - 1 else None,
                  "price_interval": [self.observations[-1].lower, self.observations[-1].upper] if self.observations else None,
                  "continuation": decision.value, "alternatives": decision.alternatives, "rounding_consistent": rounded}
+        if self.off_model:
+            decision = self._guarded(basket, cap, bid_value, decision)
+            facts["signal"] = self.off_model
         if decision.action != "offer":
             return self._finish(decision.action, decision.reason, **facts)
         quote = decision.lines
+        if MIN_STEP and self.previous is not None and total(quote) > self.previous * (1 - MIN_STEP) and \
+                [(i["sku"], i["qty"]) for i in quote] == [(p.sku, q) for p, q in basket.lines]:
+            moved = basket.quote(max(basket.floor, self.previous * (1 - MIN_STEP)))
+            if total(moved) < total(quote):
+                if bid_value is not None and bid_value >= basket.value(total(moved)) - 1e-10:
+                    return self._finish("accept", "bid_meets_moved_quote", **facts)
+                quote = moved
         if self._certificate(quote)[0] != "verified" or total(quote) > cap:
             return self._finish("walk_away", "quote_failed_verification", **facts)
         self.previous = total(quote)
@@ -272,6 +298,54 @@ class Seller:
         self.audit.append({"round": self.round, "action": "offer", "reason": decision.reason,
                            "total": self.previous, **facts})
         return {"type": "offer", "items": quote, "text": VOICE["offer"]}
+
+    def _off_model_signal(self, kind, items):
+        """Name a buyer move that no fitted buyer model makes, or return None.
+
+        The fitted buyers always send priced lines for the basket under negotiation, never
+        drop a line or a unit on their own, never open below a third of list price, and
+        never cut their bid far below their best earlier bid. LLM buyers can do all four.
+        Only structured fields are read; the text is still ignored.
+        """
+        wanted = {product.sku: quantity for product, quantity in self.basket.lines}
+        priced = {}
+        for item in items:
+            if (isinstance(item, dict) and isinstance(item.get("sku"), str) and item["sku"] in wanted
+                    and type(item.get("qty")) is int and item["qty"] > 0 and number(item.get("unit_price"))):
+                priced.setdefault(item["sku"], []).append(item)
+        if kind in ("request", "counter") and not priced:
+            return "no_priced_bid"
+        if kind == "counter" and (set(wanted) - set(priced) or any(
+                lines[0]["qty"] < wanted[sku] for sku, lines in priced.items() if len(lines) == 1)):
+            return "basket_shrunk"
+        if self.round == 1 and self.observations and self.observations[0].center < 1 / 3:
+            return "very_low_anchor"
+        shares = [o.center for o in self.observations]
+        if len(shares) >= 2 and self.observations[-1].turn == self.round - 1 and max(shares) - shares[-1] > FALL_LIMIT:
+            return "falling_bid"
+        return None
+
+    def _guarded(self, basket, cap, bid_value, decision):
+        """Add a time guard to the model's decision once the buyer is off-model.
+
+        Each quote must close at least 65% of the gap to the higher of the floor and the
+        buyer's best bid, and reach it by round 9. A verified bid that meets that
+        quote is accepted, and round 10 accepts any verified bid instead of walking away.
+        """
+        if self.round >= self.horizon:
+            if bid_value is not None and bid_value > 0 and decision.action != "accept":
+                return Decision("accept", "guard_final_bid", [], bid_value, [])
+            return decision
+        best = max((o.center for o in self.observations), default=0.0) * basket.top
+        base = max(basket.floor, min(best, basket.top))
+        left = max(0, self.horizon - 1 - self.round)
+        quote = basket.quote(max(basket.floor, min(cap, base + (cap - base) * min(.35, left / (left + 1)))))
+        if decision.action != "accept" and bid_value is not None and bid_value >= basket.value(total(quote)) - 1e-10:
+            return Decision("accept", "guard_bid_meets_pace", [], bid_value, [])
+        same = decision.action == "offer" and [(i["sku"], i["qty"]) for i in decision.lines] == [(p.sku, q) for p, q in basket.lines]
+        if same and total(quote) < total(decision.lines):
+            return Decision("offer", "guard_minimum_pace", quote, basket.value(total(quote)), [])
+        return decision
 
     def _partial_budget(self, points, firm, cap, rounded):
         basket = self.basket

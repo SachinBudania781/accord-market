@@ -6,6 +6,7 @@ structured offer with neutral text ("Please review the prices shown.") and its l
 reverse order. Every reply and every decision record must match.
 
     python tools/neutral_text_check.py --kit /path/to/ps2-selling-to-machines
+    python tools/neutral_text_check.py --kit /path/to/ps2-selling-to-machines --erratic
 """
 
 import argparse
@@ -21,6 +22,7 @@ HOLDOUT_SEEDS = (734087, 891019, 967919)
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--kit", type=Path, required=True)
+    parser.add_argument("--erratic", action="store_true", help="check the LLM-style erratic buyers instead")
     args = parser.parse_args()
     sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(args.kit.resolve())]
     import buyers
@@ -28,6 +30,7 @@ def main():
     import stress_buyers
     import transfer_buyers
     import unseen_buyers
+    import erratic_buyers
     from seller import Seller
 
     store, policy = harness.load_store(), harness.load_policy()
@@ -35,6 +38,8 @@ def main():
     runs += [(name, opp, n, HOLDOUT_SEEDS) for name, opp, n in (
         ("public holdout", buyers.BUYERS, 210), ("stress holdout", stress_buyers.BUYERS, 350),
         ("transfer holdout", transfer_buyers.BUYERS, 240), ("unseen holdout", unseen_buyers.BUYERS, 240))]
+    if args.erratic:
+        runs = [("erratic holdout", erratic_buyers.BUYERS, 240, HOLDOUT_SEEDS)]
     grand = 0
     for name, opponents, count, seeds in runs:
         negotiations = turns = 0

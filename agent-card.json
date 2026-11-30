@@ -8,7 +8,8 @@
     "round_limit": "policy.max_rounds; 10 on the public kit",
     "binds": "Exact currently priced request or counter; a buyer accept binds the last verified seller quote"
   },
-  "negotiable": ["Verified stock-capped quantities from the original request", "Bundled line prices within policy"],
+  "negotiable": ["Verified stock-capped quantities from the buyer's latest request", "Bundled line prices within policy"],
+  "robustness": "If the buyer's structured moves fit none of the fitted buyer models, an off-model guard enforces a steady concession pace; buyer text is never read",
   "seller_text": "Fixed templates; prices and quantities are carried in structured fields",
   "fairness": "Identical structured histories give identical responses, including when buyer text and line order differ",
   "runtime": {"external_calls": false, "state": "One negotiation per instance", "checkout": "Host responsibility"}

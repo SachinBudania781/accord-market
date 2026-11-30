@@ -1,0 +1,6 @@
+default run: 210 negotiations, identical transcripts
+public holdout: 630 negotiations, identical transcripts
+stress holdout: 1050 negotiations, identical transcripts
+transfer holdout: 720 negotiations, identical transcripts
+unseen holdout: 720 negotiations, identical transcripts
+total: 3330 negotiations
