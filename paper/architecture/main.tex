@@ -1,0 +1,88 @@
+\documentclass[unnumsec,webpdf,traditional,large]{oup-authoring-template}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\makeatletter
+\let\ps@opening\ps@empty
+\makeatother
+\pagestyle{empty}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\setcounter{dbltopnumber}{2}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\begin{document}
+\title[Bidglass architecture]{Bidglass architecture note}
+\author[1]{Sachin Budania}
+\author[1]{Karthik Patni}
+\address[1]{\orgname{Indian Institute of Technology Bombay}, \orgaddress{\country{India}}}
+\abstract{Bidglass chooses each action from the structured offer history, then verifies the exact terms before they can bind. The buyer's free text never enters the decision path. The seller is 901 lines of Python using only the standard library, needs about 23\,ms of CPU time per negotiation, and makes no model or network calls.}
+\maketitle
+\thispagestyle{empty}
+
+
+
+\section{Stages}
+
+\begin{figure}[!h]
+\centering
+\begin{tikzpicture}[
+  node distance=2.2mm,
+  box/.style={draw=black!75, fill=black!6, rounded corners=1.5pt, minimum height=7mm, text width=33mm, align=center, font=\footnotesize},
+  side/.style={draw=black!75, fill=black!6, rounded corners=1.5pt, minimum height=7mm, text width=25mm, align=center, font=\footnotesize},
+  io/.style={draw=black!75, fill=white, rounded corners=1.5pt, minimum height=7mm, text width=33mm, align=center, font=\footnotesize},
+  arr/.style={-{Stealth[length=1.8mm]}, draw=black!75, line width=0.6pt}]
+\node[io] (in) {Buyer message\\[-1pt]\scriptsize structured items and prices};
+\node[box, below=of in] (obs) {Bid observation\\[-1pt]\scriptsize price-share interval};
+\node[box, below=of obs] (fc) {Buyer forecast\\[-1pt]\scriptsize possible limits and exits};
+\node[box, below=of fc] (pl) {Price planner\\[-1pt]\scriptsize accept, counter, smaller basket, walk};
+\node[box, below=of pl] (pc) {Policy check\\[-1pt]\scriptsize stock, request, floor, list price};
+\node[io, below=of pc] (out) {Seller reply\\[-1pt]\scriptsize fixed message template};
+\foreach \a/\b in {in/obs, obs/fc, fc/pl, pl/pc, pc/out} \draw[arr] (\a) -- (\b);
+\node[side, right=6mm of fc, yshift=-5.8mm] (bk) {Basket and ledger\\[-1pt]\scriptsize stock-capped basket, costs, floor, last quote};
+\node[side, right=6mm of pc] (au) {Audit log\\[-1pt]\scriptsize one record per turn};
+\node[font=\scriptsize\itshape, text=black!60, right=6mm of in, text width=25mm, align=center] (tx) {buyer's free text is discarded};
+\draw[arr] (bk.west) -- ++(-3mm,0) |- (fc.east);
+\draw[arr] (bk.west) -- ++(-3mm,0) |- (pl.east);
+\draw[arr] (pc) -- (au);
+\draw[arr, dashed] (in.east) -- (tx.west);
+\end{tikzpicture}
+\caption{One seller turn. Only the structured lines of the buyer's message move down; every quote or acceptance must pass the policy check before it is sent.\label{fig:pipeline}}
+\end{figure}
+
+\begin{table}[!h]
+\centering
+\caption{What each stage produces, and where it lives.\label{tab:stages}}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}ll@{}}
+\toprule
+Stage & Output & Code\\
+\midrule
+Basket and ledger & Basket, costs, floor, quote & \texttt{seller.py}\\
+Bid observation & Buyer's price-share interval & \texttt{seller.py}\\
+Buyer forecast & Possible limits and exits & \texttt{forecast.py}\\
+ & Flat, step and window patterns & \texttt{bid\_trend.py}\\
+Price planner & Accept, counter, subset, walk & \texttt{planner.py}\\
+Policy check & Verified, or first failing rule & \texttt{seller.py}\\
+Audit log & One record per turn & \texttt{seller.py}\\
+\botrule
+\end{tabular*}
+\end{table}
+
+\textbf{Inference.} Each structured unit price is divided by its list price, and the ranges are intersected across items, allowing for bids rounded to one or ten rupees. Candidate concession curves bound the buyer's opening and eventual limit. The seller also checks for flat bids, step changes and signs of a short buying window.
+
+\textbf{Decision.} The planner compares accepting a legal bid now with each candidate counter, discounted by the chance that the buyer leaves first. A legal bid that jumps and then repeats is accepted while it is live. When only part of the basket is affordable before the buyer's window closes, legal subsets are compared and the most profitable affordable one is offered. If no legal price is likely to be accepted, the seller walks away before the round limit, so it never deadlocks.
+
+\section{Safety}
+
+\textbf{Binding gate.} A bid or quote binds only if every line names a unique catalogue product, a whole positive quantity no larger than stock or the original request, and a price between the policy floor and list price. The floor is the higher of the category margin and the maximum discount. Only the buyer's current priced bid can be accepted.
+
+\textbf{Truthful messages.} Seller messages are fixed templates that state no prices, stock levels or deadlines.
+
+\textbf{Text independence.} The script \texttt{neutral\_text\_check.py} replays 3,330 negotiations with every buyer message replaced by neutral text and its lines reversed. All 19,635 seller decisions are identical.
+
+\section{Operations}
+
+One \texttt{Seller(store, policy)} instance serves one conversation through \texttt{start} and \texttt{respond}. The host supplies the catalogue and policy and completes checkout. Code and tests: \texttt{github.com/}\allowbreak\texttt{SachinBudania781/}\allowbreak\texttt{accord-market}.
+
+\end{document}
